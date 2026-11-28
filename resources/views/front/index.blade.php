@@ -8,14 +8,13 @@
             <div class="row align-items-center min-vh-80">
                 <!-- Text (RTL: right side) -->
                 <div class="col-lg-6 hero-text order-1 order-lg-1">
-                    <h1 class="hero-title">آماده‌ی یک زایمان آگاهانه باش</h1>
-                    <p class="hero-sub">با همراهی ماماهای متخصص و دوره‌های آموزشی معتبر</p>
+                    <h1 class="hero-title">{{$homeSection->h1_text}}</h1>
+                    <p class="hero-sub">{{$homeSection->h2_text}}</p>
                     <p class="hero-desc">
-                        در ماماسیتا می‌توانید دوره‌های آموزشی زایمان، مشاوره و ویزیت آنلاین ماماها
-                        و اشتراک مامای همراه را به‌راحتی تهیه کنید.
+                        {{$homeSection->h3_text}}
                     </p>
-                    <a href="#" class="btn btn-primary-custom mb-4">
-                        شروع کنید <i class="bi bi-arrow-left"></i>
+                    <a href="{{$homeSection->btn_link}}" class="btn btn-primary-custom mb-4">
+                        {{$homeSection->btn_text}} <i class="bi bi-arrow-left"></i>
                     </a>
                 </div>
 
@@ -24,8 +23,9 @@
                     <div class="hero-image-wrap">
                         <div class="hero-blob"></div>
                         <img
-                            src="{{asset('front/assets/img/mom.png')}}"
-                            alt="مادر باردار"
+                            src="{{asset('home-section/'.$homeSection->image)}}"
+                            alt="{{$homeSection->image_alt}}"
+                            title="{{$homeSection->image_title}}"
                             class="hero-img"
                         />
                         <div class="hero-deco hero-deco-1"><i class="bi bi-heart-fill"></i></div>
@@ -86,7 +86,6 @@
             <div class="section-header d-flex align-items-center justify-content-between mb-4">
                 <div class="">
                     <h2 class="section-title">دوره‌های آموزشی آمادگی برای زایمان</h2>
-                    <p class="section-sub">فقط توسط یک ماما</p>
                 </div>
                 <a href="#" class="btn-see-all"><i class="bi bi-arrow-right"></i> مشاهده همه دوره‌ها</a>
             </div>
@@ -102,59 +101,34 @@
                 <div class="slider-track-outer">
                     <div class="slider-track" id="coursesTrack">
 
-                        <div class="course-card">
-                            <div class="course-thumb">
-                                <img src="{{asset('front/assets/img/AdobeStock_183459483-768x512.jpeg')}}" alt="دوره" />
-                                <div class="play-btn"><i class="bi bi-play-fill"></i></div>
-                            </div>
-                            <div class="course-body">
-                                <h3 class="course-name">آمادگی جسمی برای زایمان</h3>
-                                <p class="course-meta"><i class="bi bi-clock"></i> ۲ ساعت</p>
-                                <p class="course-price">۳۹۰,۰۰۰ تومان</p>
-                                <a href="#" class="btn btn-course">خرید دوره</a>
-                            </div>
-                        </div>
+                        @foreach($courses as $course)
+                            <div class="course-card">
+                                <div class="course-thumb">
+                                    <img src="{{ asset('courses/'.$course?->image) }}" alt="{{ $course?->image_alt }}"
+                                         title="{{ $course?->image_title }}"/>
+                                    <div class="play-btn"><i class="bi bi-play-fill"></i></div>
 
-                        <div class="course-card">
-                            <div class="course-thumb">
-                                <img src="{{asset('front/assets/img/images (1).jfif')}}" alt="دوره" />
-                                <div class="play-btn"><i class="bi bi-play-fill"></i></div>
-                            </div>
-                            <div class="course-body">
-                                <h3 class="course-name">تنفس و آرامسازی در زایمان</h3>
-                                <p class="course-meta"><i class="bi bi-clock"></i> ۱.۵ ساعت</p>
-                                <p class="course-price">۳۹۰,۰۰۰ تومان</p>
-                                <a href="#" class="btn btn-course">خرید دوره</a>
-                            </div>
-                        </div>
+                                    @if($course->discount_amount)
+                                        <span class="discount-ribbon">٪{{ $course->discount_percent }} تخفیف</span>
+                                    @endif
+                                </div>
 
-                        <div class="course-card">
-                            <div class="course-thumb">
-                                <img src="{{asset('front/assets/img/images (2).jfif')}}" alt="دوره" />
-                                <div class="play-btn"><i class="bi bi-play-fill"></i></div>
-                            </div>
-                            <div class="course-body">
-                                <h3 class="course-name">مراحل زایمان طبیعی</h3>
-                                <p class="course-meta"><i class="bi bi-clock"></i> ۲ ساعت</p>
-                                <p class="course-price">۳۹۰,۰۰۰ تومان</p>
-                                <a href="#" class="btn btn-course">خرید دوره</a>
-                            </div>
-                        </div>
+                                <div class="course-body">
+                                    <h3 class="course-name">{{ $course->name }}</h3>
 
-                        <div class="course-card">
-                            <div class="course-thumb">
-                                <img src="{{asset('front/assets/img/images.jfif')}}" alt="دوره" />
-                                <div class="play-btn"><i class="bi bi-play-fill"></i></div>
-                            </div>
-                            <div class="course-body">
-                                <h3 class="course-name">مراقبت‌های بعد از زایمان</h3>
-                                <p class="course-meta"><i class="bi bi-clock"></i> ۱.۵ ساعت</p>
-                                <p class="course-price">۳۹۰,۰۰۰ تومان</p>
-                                <a href="#" class="btn btn-course">خرید دوره</a>
-                            </div>
-                        </div>
+                                    @if($course->discount_amount)
+                                        <div class="course-price-box">
+                                            <span class="price-old">{{ number_format($course->price) }} تومان</span>
+                                            <p class="course-price is-discounted">{{ number_format($course->final_price) }} تومان</p>
+                                        </div>
+                                    @else
+                                        <p class="course-price">{{ number_format($course->price) }} تومان</p>
+                                    @endif
 
-
+                                    <a href="#" class="btn btn-course">خرید دوره</a>
+                                </div>
+                            </div>
+                        @endforeach
 
                     </div><!-- /slider-track -->
                 </div><!-- /slider-track-outer -->
@@ -316,45 +290,19 @@
                 <div class="slider-track-outer">
                     <div class="slider-track" id="blogTrack">
 
-                        <div class="blog-card">
-                            <div class="blog-thumb">
-                                <img src="{{asset('front/assets/img/AdobeStock_183459483-768x512.jpeg')}}" alt="مقاله" />
+                        @foreach($blogs as $blog)
+                            <div class="blog-card">
+                                <div class="blog-thumb">
+                                    <img src="{{asset('blogs/'.$blog->image)}}" alt="{{$blog?->image_alt}}" title="{{$blog->image_title}}"/>
+                                </div>
+                                <div class="blog-body">
+                                    <h3 class="blog-title">{{$blog->title}}</h3>
+                                    <p class="blog-date"><i class="bi bi-calendar3"></i> {{ jdate($blog->created_at)->format('Y/m/d') }}</p>
+                                </div>
                             </div>
-                            <div class="blog-body">
-                                <h3 class="blog-title">چگونه با اضطراب زایمان کنار بیاییم؟</h3>
-                                <p class="blog-date"><i class="bi bi-calendar3"></i> ۲۵ شهریور ۱۴۰۳</p>
-                            </div>
-                        </div>
+                        @endforeach
 
-                        <div class="blog-card">
-                            <div class="blog-thumb">
-                                <img src="{{asset('front/assets/img/ini.jpg')}}" class="img-fluid" alt="مقاله" />
-                            </div>
-                            <div class="blog-body">
-                                <h3 class="blog-title">نکات مهم برای مراقبت از نوزاد در هفته‌های اول</h3>
-                                <p class="blog-date"><i class="bi bi-calendar3"></i> ۲۰ شهریور ۱۴۰۳</p>
-                            </div>
-                        </div>
 
-                        <div class="blog-card">
-                            <div class="blog-thumb">
-                                <img src="{{asset('front/assets/img/food.jfif')}}" alt="مقاله" />
-                            </div>
-                            <div class="blog-body">
-                                <h3 class="blog-title">تغذیه مناسب در دوران بارداری</h3>
-                                <p class="blog-date"><i class="bi bi-calendar3"></i> ۱۵ شهریور ۱۴۰۳</p>
-                            </div>
-                        </div>
-
-                        <div class="blog-card">
-                            <div class="blog-thumb">
-                                <img src="{{asset('front/assets/img/images.jfif')}}" alt="مقاله" />
-                            </div>
-                            <div class="blog-body">
-                                <h3 class="blog-title">نشانه‌های شروع زایمان طبیعی</h3>
-                                <p class="blog-date"><i class="bi bi-calendar3"></i> ۱۰ شهریور ۱۴۰۳</p>
-                            </div>
-                        </div>
 
 
 

@@ -29,7 +29,7 @@ class AdminBlogController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'slug' => ['required', 'string', 'max:255', 'unique:blogs,slug', new SlugRule],
-            'description' => 'nullable|string',
+            'description' => 'required|string',
             'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:4096',
             'image_alt' => 'nullable|string|max:400',
             'image_title' => 'nullable|string|max:400',
@@ -73,7 +73,7 @@ class AdminBlogController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'slug' => ['required', 'string', 'max:255', new SlugRule, Rule::unique('blogs', 'slug')->ignore($blog->id)],
-            'description' => 'nullable|string',
+            'description' => 'required|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'image_alt' => 'nullable|string|max:400',
             'image_title' => 'nullable|string|max:400',

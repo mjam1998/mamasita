@@ -26,7 +26,7 @@
         @error('image') <div class="invalid-feedback">{{ $message }}</div> @enderror
         @if($blog?->image)
             <div class="mt-2">
-                <img src="{{ Storage::url('blogs/' . $blog->image) }}"
+                <img src="{{ asset('blogs/' . $blog->image) }}"
                      alt="{{ $blog->image_alt }}"
                      style="height:80px; border-radius:10px; object-fit:cover;">
                 <div class="form-text">تصویر فعلی — آپلود جدید جایگزین می‌شود</div>

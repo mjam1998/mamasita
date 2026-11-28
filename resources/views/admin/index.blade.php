@@ -6,7 +6,7 @@
         <section class="welcome-row">
             <div>
                 <p class="eyebrow">سه‌شنبه، ۲۶ فروردین ۱۴۰۴</p>
-                <h1>  سلام مریم، روزت بخیر! </h1>
+                <h1>  سلام {{auth()->user()->first_name .' '.auth()->user()->last_name}}، روزت بخیر! </h1>
                 <p>اینجا می‌تونی خلاصه‌ای از وضعیت امروز ماماسیتا رو ببینی.</p>
             </div>
             <button class="primary-button" type="button">

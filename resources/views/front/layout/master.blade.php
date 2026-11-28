@@ -35,21 +35,30 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
+        @php
+            $extraPages = App\Models\Page::query()->where('is_active', true)->get();
+        @endphp
+
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav mx-auto gap-1">
-                <li class="nav-item"><a class="nav-link active" href="#">صفحه اصلی</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">دوره‌های آموزشی</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">ویزیت آنلاین</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">اشتراک مامای همراه</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">مامای همراه</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">وبلاگ</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">درباره ما</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{route('login')}}">ورود/ثبت نام</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{route('home')}}">صفحه اصلی</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{route('login')}}">ورود/ثبت نام</a></li>
+
+                @foreach($extraPages as $extraPage)
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('dynamic.page.show') && request()->route('slug') === $extraPage->slug ? 'active' : '' }}"
+                           href="{{ route('dynamic.page.show', ['slug' => $extraPage->slug]) }}">
+                            {{ $extraPage->title }}
+                        </a>
+                    </li>
+                @endforeach
+
+
             </ul>
 
             <div class="navbar-icons d-flex align-items-center gap-3">
                 <a href="#" class="nav-icon"><i class="bi bi-search"></i></a>
-                <a href="#" class="nav-icon"><i class="bi bi-person"></i></a>
+                <a href="{{route('login')}}" class="nav-icon"><i class="bi bi-person"></i></a>
                 <a href="#" class="nav-icon position-relative">
                     <i class="bi bi-bag"></i>
                     <span class="cart-badge">0</span>
@@ -105,22 +114,17 @@
             <div class="col-6 col-md-2">
                 <h5 class="footer-heading">لینک‌های مفید</h5>
                 <ul class="footer-links">
-                    <li><a href="#">وبلاگ</a></li>
-                    <li><a href="#">درباره ما</a></li>
-                    <li><a href="#">تماس با ما</a></li>
-                    <li><a href="#">سوالات متداول</a></li>
+
+                    @foreach($extraPages as $extraPage)
+                        <li><a href="{{ route('dynamic.page.show', ['slug' => $extraPage->slug]) }}">{{ $extraPage->title }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 
             <!-- Contact / Newsletter -->
             <div class="col-12 col-md-4 mb-5">
-                <h5 class="footer-heading">با ما در ارتباط باشید</h5>
-                <p class="text-white-50 small mb-3" style="color: #9b5fe4 !important;">برای دریافت جدیدترین مطالب و
-                    تخفیف‌ها، ایمیل خود را وارد کنید.</p>
-                <div class="newsletter-form">
-                    <input type="email" class="newsletter-input" placeholder="ایمیل شما"/>
-                    <button class="newsletter-btn">عضویت</button>
-                </div>
+                <h5 class="footer-heading">مجوزها و اینماد</h5>
+
             </div>
 
         </div>

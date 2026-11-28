@@ -49,6 +49,7 @@
                 <i class="bi  bi-grid-1x2-fill"></i><span> داشبورد </span>
             </a>
 
+            @hasrole('super-admin|manage-course')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.courses.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -58,7 +59,9 @@
             >
                 <i class="bi  bi-play-btn"></i><span> دوره‌های آموزشی </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-course-order')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.course-orders.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -68,7 +71,9 @@
             >
                 <i class="bi bi-bag-heart"></i><span> سفارشات دوره آموزشی </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-plan')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.plan.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -78,6 +83,9 @@
             >
                 <i class="bi bi-gem"></i><span>پلن ها </span>
             </a>
+            @endhasrole
+
+            @hasrole('super-admin')
             <!-- آیتم بازشوی کاربران -->
             <div class="sidebar-dropdown">
                 <button
@@ -116,7 +124,9 @@
                     </ul>
                 </div>
             </div>
+            @endhasrole
 
+            @hasrole('super-admin|manage-pay')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.pay.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -126,7 +136,9 @@
             >
                 <i class="bi bi-cash-coin"></i><span>پرداخت‌های سایت </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-user-paymanage-course')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.user-pays.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -136,7 +148,9 @@
             >
                 <i class="bi bi-receipt-cutoff"></i><span>پرداخت‌های کاربران </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-online-visit')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.online-visit.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -146,7 +160,9 @@
             >
                 <i class="bi bi-phone"></i><span> اشتراک های ویزیت آنلاین </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-doula-subscription')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.doula-subscription.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -156,7 +172,9 @@
             >
                 <i class="bi bi-heart-pulse-fill"></i><span> اشتراک های ماما همراه </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-monthly-subscription')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.monthly-subscriptions.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -166,7 +184,9 @@
             >
                 <i class="bi bi-calendar2-check-fill"></i><span> اشتراک های ماهانه </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-ticket')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.ticket.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -176,7 +196,9 @@
             >
                 <i class="bi bi-chat-dots"></i><span>تیکت ها </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-video')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.videos.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -186,7 +208,9 @@
             >
                 <i class="bi bi-film"></i><span>ویدئو ها </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-monthly-subscription')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.calls.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -196,7 +220,9 @@
             >
                 <i class="bi bi-telephone"></i><span>تماس ها </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-blog')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.blogs.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -206,10 +232,11 @@
             >
                 <i class="bi bi-file-earmark-text"></i><span> مقالات </span>
             </a>
-
+            @endhasrole
 
             <span class="nav-heading secondary-heading">مدیریت سیستم</span>
 
+            @hasrole('super-admin|manage-extra-page')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.extra-pages.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -219,7 +246,9 @@
             >
                 <i class="bi bi-browser-chrome"></i><span> صفحات اضافه </span>
             </a>
+            @endhasrole
 
+            @hasrole('super-admin|manage-home-section')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.home-section.*') ? 'active' : '' }}"
                 data-page="courses"
@@ -229,6 +258,8 @@
             >
                 <i class="bi bi-gear"></i><span> تنظیمات صفحه اصلی </span>
             </a>
+            @endhasrole
+
         </nav>
 
         <!-- <div class="sidebar-help">
@@ -237,9 +268,17 @@
           <span>تیم پشتیبانی کنار شماست</span>
           <button type="button">ارتباط با پشتیبانی</button>
         </div> -->
-        <button class="logout-button" type="button">
-            <i class="bi bi-box-arrow-right"></i>خروج از حساب
-        </button>
+        <form
+        action="{{route('logout')}}"
+        method="post"
+        >
+            @csrf
+
+            <button class="logout-button" type="submit" style="text-decoration: none">
+                <i class="bi bi-box-arrow-right"></i>خروج از حساب
+            </button>
+        </form>
+
     </aside>
 
     <button
@@ -278,7 +317,7 @@
                 <div class="topbar-divider"></div>
                 <button class="profile-button" type="button">
                     <span class="profile-avatar">م</span>
-                    <span class="profile-copy"><strong>مریم محمدی</strong><small>مدیر کل</small></span>
+                    <span class="profile-copy"><strong>{{auth()->user()->first_name .' '.auth()->user()->last_name}}</strong></span>
                     <i class="bi bi-chevron-down"></i>
                 </button>
             </div>
