@@ -13,11 +13,11 @@ use App\Http\Controllers\Admin\AdminOnlineVisitController;
 use App\Http\Controllers\Admin\AdminPayController;
 use App\Http\Controllers\Admin\AdminPlanController;
 use App\Http\Controllers\Admin\AdminTicketController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminUserPayController;
 use App\Http\Controllers\Admin\AdminVideoController;
 use App\Http\Controllers\Admin\AdminVideoStreamController;
 use App\Http\Controllers\Admin\AdminWalletController;
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserListController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
@@ -25,6 +25,7 @@ use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\MamaDocumentController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TinyMceImageController;
+use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -32,6 +33,23 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+Route::get('/verify-otp', [AuthController::class, 'showVerifyOtp'])->name('otp.show');
+Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->name('otp.verify');
+Route::post('/resend-otp', [AuthController::class, 'resendOtp'])->name('otp.resend');
+
+Route::prefix('/forgot-password')->group(function () {
+    Route::get('/index', [AuthController::class, 'showForgotPassword'])->name('my.password.forgot');
+    Route::post('/send', [AuthController::class, 'forgotPassword'])->name('my.password.forgot.send');
+    Route::get('/verify', [AuthController::class, 'showForgotOtp'])->name('my.password.otp.show');
+    Route::post('/verify', [AuthController::class, 'verifyForgotOtp'])->name('my.password.otp.verify');
+    Route::post('/resend', [AuthController::class, 'resendForgotOtp'])->name('my.password.otp.resend');
+    Route::get('/reset', [AuthController::class, 'showResetPassword'])->name('my.password.reset.show');
+    Route::post('/reset', [AuthController::class, 'resetPassword'])->name('my.password.reset');
+});
+
+
 Route::get('/page/{slug}', [HomeController::class, 'showPage'])->name('dynamic.page.show');
 
 Route::prefix('/locations')->group(function () {
@@ -55,24 +73,24 @@ Route::prefix('/admin')->middleware(['auth', 'role:super-admin|manage-plan|manag
                 Route::get('/all-pending-mama', [UserListController::class, 'allPendingMama'])->name('admin.list.pending.mama');
 
                 Route::prefix('/users')->group(function () {
-                    Route::get('/create', [UserController::class, 'create'])->name('admin.users.create');
-                    Route::post('/store', [UserController::class, 'store'])->name('admin.users.store');
-                    Route::get('/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
-                    Route::put('/update/{user}', [UserController::class, 'update'])->name('admin.users.update');
+                    Route::get('/create', [AdminUserController::class, 'create'])->name('admin.users.create');
+                    Route::post('/store', [AdminUserController::class, 'store'])->name('admin.users.store');
+                    Route::get('/{user}/edit', [AdminUserController::class, 'edit'])->name('admin.users.edit');
+                    Route::put('/update/{user}', [AdminUserController::class, 'update'])->name('admin.users.update');
                 });
 
                 Route::prefix('/mama')->group(function () {
-                    Route::get('/{user}/edit', [UserController::class, 'mamaEdit'])->name('admin.mamas.edit');
-                    Route::put('/{mama_information}', [UserController::class, 'mamaUpdate'])->name('admin.mamas.update');
+                    Route::get('/{user}/edit', [AdminUserController::class, 'mamaEdit'])->name('admin.mamas.edit');
+                    Route::put('/{mama_information}', [AdminUserController::class, 'mamaUpdate'])->name('admin.mamas.update');
 
-                    Route::get('/{user}/fields', [UserController::class, 'mamaFields'])->name('admin.mamas.fields');
-                    Route::put('/{user}/fields', [UserController::class, 'updateMamaFields'])->name('admin.mamas.fields.update');
+                    Route::get('/{user}/fields', [AdminUserController::class, 'mamaFields'])->name('admin.mamas.fields');
+                    Route::put('/{user}/fields', [AdminUserController::class, 'updateMamaFields'])->name('admin.mamas.fields.update');
                 });
             });
 
         Route::post('/upload-image', [TinyMceImageController::class, 'uploadImage'])->name('admin.upload.image');
 
-        Route::post('/users/search', [UserController::class, 'search'])
+        Route::post('/users/search', [AdminUserController::class, 'search'])
             ->name('admin.users.search');
 
         Route::middleware('role:super-admin|manage-plan')
@@ -204,5 +222,11 @@ Route::prefix('/admin')->middleware(['auth', 'role:super-admin|manage-plan|manag
                 Route::get('/edit', [AdminHomeSectionController::class, 'edit'])->name('admin.home-section.edit');
                 Route::put('/update', [AdminHomeSectionController::class, 'update'])->name('admin.home-section.update');
             });
+
+    });
+
+Route::middleware(['auth', 'role:super-admin|user'])
+    ->prefix('/user')->group(function () {
+        Route::get('/index', [UserController::class, 'index'])->name('user.index');
 
     });

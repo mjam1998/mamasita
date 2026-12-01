@@ -23,7 +23,7 @@ use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 use Spatie\Permission\Models\Role;
 
-class UserController extends Controller
+class AdminUserController extends Controller
 {
     public function create()
     {

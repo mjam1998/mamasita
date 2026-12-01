@@ -257,21 +257,19 @@
                 </div>
             </div>
 
-            <div class="remember-row">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember"
-                        {{ old('remember') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="remember">مرا به خاطر بسپار</label>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-login">
+            <button type="submit" class="btn-login mt-3">
                 <i class="bi bi-box-arrow-in-left ms-1"></i> ورود
             </button>
         </form>
 
+
+
         <div class="card-footer-note">
-            <a href="{{ route('home') }}">بازگشت به سایت</a>
+            <a href="{{ route('register') }}">حساب ندارید؟ ثبت نام کنید</a>
+        </div>
+
+        <div class="card-footer-note">
+            <a href="{{ route('my.password.forgot') }}">فراموشی رمز</a>
         </div>
 
     </div>
