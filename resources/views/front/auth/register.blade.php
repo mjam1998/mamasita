@@ -111,6 +111,14 @@
             <form action="{{ route('register.store') }}" method="POST" novalidate>
                 @csrf
 
+                <div class="mb-3">
+                    <label class="form-label" for="account_type">نوع حساب</label>
+                    <select id="account_type" name="account_type" class="form-control" required>
+                        <option value="user" @selected(old('account_type', 'user') === 'user')>کاربر / مادر</option>
+                        <option value="mama" @selected(old('account_type') === 'mama')>ماما</option>
+                    </select>
+                </div>
+
                 {{-- نام و نام خانوادگی کنار هم --}}
                 <div class="row g-3 mb-3">
                     <div class="col-6">
@@ -134,6 +142,21 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="mb-3" id="national_code_wrap" style="{{ old('account_type', 'user') === 'mama' ? '' : 'display:none;' }}">
+                    <label class="form-label" for="national_code">
+                        کد ملی <span class="text-danger mama-required" style="{{ old('account_type', 'user') === 'mama' ? '' : 'display:none;' }}">*</span>
+                    </label>
+                    <div class="field-wrap">
+                        <i class="bi bi-card-text"></i>
+                        <input type="text" id="national_code" name="national_code"
+                               value="{{ old('national_code') }}"
+                               class="form-control @error('national_code') is-invalid @enderror"
+                               inputmode="numeric" maxlength="10"
+                            {{ old('account_type', 'user') === 'mama' ? 'required' : '' }}>
+                    </div>
+                </div>
+
 
                 {{-- موبایل --}}
                 <div class="mb-3">
@@ -204,5 +227,23 @@
                 icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
             });
         });
+
+
+        const accountType = document.getElementById('account_type');
+        const ncWrap = document.getElementById('national_code_wrap');
+        const ncInput = document.getElementById('national_code');
+        const ncStar = ncWrap.querySelector('.mama-required');
+
+        function toggleNationalCode() {
+            const isMama = accountType.value === 'mama';
+            ncWrap.style.display = isMama ? '' : 'none';
+            ncStar.style.display = isMama ? '' : 'none';
+            ncInput.required = isMama;
+            if (!isMama) ncInput.value = '';
+        }
+
+        accountType.addEventListener('change', toggleNationalCode);
+        toggleNationalCode();
+
     </script>
 @endsection

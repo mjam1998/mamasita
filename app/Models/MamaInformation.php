@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MamaInformationStatus;
+use App\Enums\Status;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 

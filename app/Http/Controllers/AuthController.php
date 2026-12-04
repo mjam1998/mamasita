@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MamaInformationStatus;
+use App\Models\City;
+use App\Models\Province;
 use App\Models\User;
+use App\Rules\Nationalcode;
 use App\Services\SmsService;
 use Exception;
 use Illuminate\Http\Request;
@@ -72,6 +76,10 @@ class AuthController extends Controller
             return redirect()->route('user.index');
         }
 
+        if ($user->hasRole('pending-mama')) {
+            return redirect()->route('mama.information.edit');
+        }
+
         return redirect()->route('admin.index');
     }
 
@@ -93,22 +101,40 @@ class AuthController extends Controller
     {
         $request->merge([
             'mobile' => $this->toEnglishDigits($request->input('mobile')),
+            'national_code' => $this->toEnglishDigits($request->input('national_code')),
         ]);
 
         $request->validate([
             'first_name' => ['required', 'string', 'max:250'],
             'last_name' => ['required', 'string', 'max:250'],
+            'national_code' => ['required_if:account_type,mama', 'digits:10', 'unique:users,national_code', new Nationalcode()],
             'mobile' => ['required', 'regex:/^09\d{9}$/', 'unique:users,mobile'],
+            'account_type' => ['required', 'in:user,mama'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
         ], [
-            'first_name.required' => 'نام الزامی است.',
-            'last_name.required' => 'نام خانوادگی الزامی است.',
-            'mobile.required' => 'شماره موبایل الزامی است.',
+            'first_name.required' => 'وارد کردن نام الزامی است.',
+            'first_name.string' => 'نام باید به‌صورت متن باشد.',
+            'first_name.max' => 'نام نباید بیشتر از ۲۵۰ کاراکتر باشد.',
+
+            'last_name.required' => 'وارد کردن نام خانوادگی الزامی است.',
+            'last_name.string' => 'نام خانوادگی باید به‌صورت متن باشد.',
+            'last_name.max' => 'نام خانوادگی نباید بیشتر از ۲۵۰ کاراکتر باشد.',
+
+            'national_code.required' => 'وارد کردن کد ملی الزامی است.',
+            'national_code.digits' => 'کد ملی باید دقیقاً ۱۰ رقم باشد.',
+            'national_code.unique' => 'این کد ملی قبلاً ثبت شده است.',
+
+            'mobile.required' => 'وارد کردن شماره موبایل الزامی است.',
             'mobile.regex' => 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.',
-            'mobile.unique' => 'این شماره قبلاً ثبت شده است.',
-            'password.required' => 'رمز عبور الزامی است.',
-            'password.min' => 'رمز عبور حداقل ۴ کاراکتر است.',
-            'password.confirmed' => 'تکرار رمز عبور مطابقت ندارد.',
+            'mobile.unique' => 'این شماره موبایل قبلاً ثبت شده است.',
+
+            'account_type.required' => 'انتخاب نوع حساب الزامی است.',
+            'account_type.in' => 'نوع حساب انتخاب‌شده معتبر نیست.',
+
+            'password.required' => 'وارد کردن رمز عبور الزامی است.',
+            'password.string' => 'رمز عبور باید به‌صورت متن باشد.',
+            'password.min' => 'رمز عبور باید حداقل ۴ کاراکتر باشد.',
+            'password.confirmed' => 'تکرار رمز عبور با رمز عبور مطابقت ندارد.',
         ]);
 
         $code = $sms->generateCode();
@@ -118,6 +144,8 @@ class AuthController extends Controller
                 'first_name' => $request->first_name,
                 'last_name' => $request->last_name,
                 'mobile' => $request->mobile,
+                'national_code' => $request->national_code,
+                'account_type' => $request->account_type,
                 'password' => Hash::make($request->password),
             ],
             'otp_code' => $code,
@@ -173,19 +201,34 @@ class AuthController extends Controller
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'mobile' => $data['mobile'],
+                'national_code' => $data['national_code'],
                 'password' => $data['password'],
                 'is_active' => true,
             ]);
 
-            $user->assignRole('user');
+            $user->assignRole($data['account_type'] === 'mama' ? 'pending-mama' : 'user');
+
+            if ($data['account_type'] === 'mama') {
+                $province = Province::query()->first();
+                $city = $province ? City::where('province_id', $province->id)->first() : null;
+                if (! $province || ! $city) {
+                    throw new Exception('Province and city data must be seeded before mama registration.');
+                }
+                $user->mamaInformation()->create([
+                    'province_id' => $province->id,
+                    'city_id' => $city->id,
+                    'status' => MamaInformationStatus::CompletingInformation,
+                ]);
+            }
 
             session()->forget(['register_data', 'otp_code', 'otp_expires']);
 
             Auth::login($user);
+            $request->session()->regenerate();
 
             DB::commit();
 
-            return redirect()->route('user.index');
+            return redirect()->route($data['account_type'] === 'mama' ? 'mama.information.edit' : 'user.index');
 
         } catch (Exception $exception) {
 
@@ -241,7 +284,6 @@ class AuthController extends Controller
         $user = User::where('mobile', $request->mobile)
             ->where('is_active', true)
             ->first();
-
 
         if (! $user) {
             return back()->withErrors([
@@ -313,7 +355,6 @@ class AuthController extends Controller
 
         $user = User::where('mobile', $mobile)->first();
         $code = $sms->generateCode();
-
 
         session([
             'forgot_otp' => $code,

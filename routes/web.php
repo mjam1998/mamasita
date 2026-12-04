@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\MamaDocumentController;
+use App\Http\Controllers\Panel\Mama\MamaInformationController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TinyMceImageController;
 use App\Http\Controllers\User\UserController;
@@ -38,6 +39,11 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.st
 Route::get('/verify-otp', [AuthController::class, 'showVerifyOtp'])->name('otp.show');
 Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])->name('otp.verify');
 Route::post('/resend-otp', [AuthController::class, 'resendOtp'])->name('otp.resend');
+
+Route::middleware(['auth', 'role:pending-mama'])->prefix('/mama')->group(function () {
+    Route::get('/information', [MamaInformationController::class, 'edit'])->name('mama.information.edit');
+    Route::put('/information', [MamaInformationController::class, 'update'])->name('mama.information.update');
+});
 
 Route::prefix('/forgot-password')->group(function () {
     Route::get('/index', [AuthController::class, 'showForgotPassword'])->name('my.password.forgot');
@@ -57,7 +63,7 @@ Route::prefix('/locations')->group(function () {
     Route::get('/provinces/{province}/cities', [LocationController::class, 'getCitiesByProvince'])->name('locations.cities');
 });
 
-Route::get('/mama-documents/{mamaInformation}/{type}', [MamaDocumentController::class, 'viewDocument'])
+Route::get('/mama-documents/{mamaInformation}/{type}', [MamaDocumentController::class, 'viewDocument'])->middleware('auth')
     ->name('mamas.documents.view');
 
 Route::prefix('/admin')->middleware(['auth', 'role:super-admin|manage-plan|manage-pay|manage-wallet|
