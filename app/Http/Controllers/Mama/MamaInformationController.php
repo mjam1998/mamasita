@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Panel\Mama;
+namespace App\Http\Controllers\Mama;
 
 use App\Enums\MamaFiled;
 use App\Enums\MamaInformationStatus;

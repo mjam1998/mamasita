@@ -80,6 +80,10 @@ class AuthController extends Controller
             return redirect()->route('mama.information.edit');
         }
 
+        if ($user->hasRole('mama')) {
+            return redirect()->route('mama.index');
+        }
+
         return redirect()->route('admin.index');
     }
 

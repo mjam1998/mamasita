@@ -80,7 +80,7 @@
 @endpush
 
 @section('content')
-    <div class="container py-4 mp-form">
+    <div class="container panel-page py-4 mp-form">
 
         {{-- هدر --}}
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
@@ -132,7 +132,7 @@
         @elseif($information->admin_review)
             <div class="alert alert-warning border-0 shadow-sm">
                 <i class="bi bi-chat-left-text me-1"></i>
-                <strong>توضیح بررسیکننده:</strong> {{ $information->admin_review }}
+                <strong>توضیح بررسی  کننده:</strong> {{ $information->admin_review }}
             </div>
         @endif
 
@@ -248,26 +248,31 @@
                     </h6>
 
                     <div class="row g-3">
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-3">
                             <label class="form-label">نام <span class="text-danger">*</span></label>
                             <input type="text" name="first_name" value="{{ old('first_name', $user->first_name) }}"
                                    class="form-control custom-input @error('first_name') is-invalid @enderror">
                             @error('first_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-3">
                             <label class="form-label">نام خانوادگی <span class="text-danger">*</span></label>
                             <input type="text" name="last_name" value="{{ old('last_name', $user->last_name) }}"
                                    class="form-control custom-input @error('last_name') is-invalid @enderror">
                             @error('last_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-md-3">
                             <label class="form-label">کد ملی <span class="text-danger">*</span></label>
                             <input type="text" name="national_code" value="{{ old('national_code', $user->national_code) }}"
                                    inputmode="numeric" maxlength="10"
                                    class="form-control custom-input text-center @error('national_code') is-invalid @enderror" dir="ltr">
                             @error('national_code') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label">موبایل</label>
+                            <input type="text" value="{{ $user->mobile }}" dir="ltr" readonly disabled aria-readonly="true"
+                                   class="form-control custom-input panel-readonly">
                         </div>
                     </div>
                 </div>
@@ -516,8 +521,7 @@
                 {{-- دکمه ثبت --}}
                 <div class="mb-4">
                     @if($isEditable)
-                        <button type="submit" class="btn px-4 py-2 fw-bold text-white shadow-sm"
-                                style="background-color: #0e9f6e; border-radius: 12px;">
+                        <button type="submit" class="btn btn-theme-add px-4 py-2 fw-bold shadow-sm">
                             <i class="bi bi-send-check me-1"></i> ثبت و ارسال برای بررسی
                         </button>
                     @endif

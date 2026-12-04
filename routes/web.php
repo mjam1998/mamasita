@@ -22,11 +22,17 @@ use App\Http\Controllers\Admin\UserListController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Mama\MamaInformationController;
+use App\Http\Controllers\Mama\PanelController as MamaPanelController;
+use App\Http\Controllers\Mama\ProfileController as MamaProfileController;
+use App\Http\Controllers\Mama\TicketController as MamaTicketController;
 use App\Http\Controllers\MamaDocumentController;
-use App\Http\Controllers\Panel\Mama\MamaInformationController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TinyMceImageController;
+use App\Http\Controllers\User\ProfileController as UserProfileController;
+use App\Http\Controllers\User\TicketController as UserTicketController;
 use App\Http\Controllers\User\UserController;
+use App\Http\Controllers\User\UserPayController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -54,7 +60,6 @@ Route::prefix('/forgot-password')->group(function () {
     Route::get('/reset', [AuthController::class, 'showResetPassword'])->name('my.password.reset.show');
     Route::post('/reset', [AuthController::class, 'resetPassword'])->name('my.password.reset');
 });
-
 
 Route::get('/page/{slug}', [HomeController::class, 'showPage'])->name('dynamic.page.show');
 
@@ -234,5 +239,33 @@ Route::prefix('/admin')->middleware(['auth', 'role:super-admin|manage-plan|manag
 Route::middleware(['auth', 'role:super-admin|user'])
     ->prefix('/user')->group(function () {
         Route::get('/index', [UserController::class, 'index'])->name('user.index');
+        Route::get('/profile', [UserProfileController::class, 'edit'])->name('user.profile.edit');
+        Route::put('/profile', [UserProfileController::class, 'update'])->name('user.profile.update');
+
+        Route::get('/pays', [UserPayController::class, 'index'])->name('user.pays.index');
+        Route::get('/pays/{userPay}', [UserPayController::class, 'show'])->name('user.pays.show');
+
+        Route::get('/tickets', [UserTicketController::class, 'index'])->name('user.tickets.index');
+        Route::get('/tickets/create', [UserTicketController::class, 'create'])->name('user.tickets.create');
+        Route::post('/tickets', [UserTicketController::class, 'store'])->name('user.tickets.store');
+        Route::get('/tickets/{ticket}', [UserTicketController::class, 'show'])->name('user.tickets.show');
+        Route::post('/tickets/{ticket}/reply', [UserTicketController::class, 'reply'])->name('user.tickets.reply');
+        Route::get('/tickets/{ticket}/attachment/{filename}', [UserTicketController::class, 'attachment'])->name('user.tickets.attachment');
+    });
+
+Route::middleware(['auth', 'role:super-admin|mama'])
+    ->prefix('/mama')->group(function () {
+
+        Route::put('/profile', [MamaProfileController::class, 'update'])->name('mama.profile.update');
+        Route::get('/profile', [MamaProfileController::class, 'edit'])->name('mama.profile.edit');
+
+        Route::get('/index', [MamaPanelController::class, 'index'])->name('mama.index');
+
+        Route::get('/tickets', [MamaTicketController::class, 'index'])->name('mama.tickets.index');
+        Route::get('/tickets/create', [MamaTicketController::class, 'create'])->name('mama.tickets.create');
+        Route::post('/tickets', [MamaTicketController::class, 'store'])->name('mama.tickets.store');
+        Route::get('/tickets/{ticket}', [MamaTicketController::class, 'show'])->name('mama.tickets.show');
+        Route::post('/tickets/{ticket}/reply', [MamaTicketController::class, 'reply'])->name('mama.tickets.reply');
+        Route::get('/tickets/{ticket}/attachment/{filename}', [MamaTicketController::class, 'attachment'])->name('mama.tickets.attachment');
 
     });

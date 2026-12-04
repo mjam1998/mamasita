@@ -9,6 +9,9 @@ class Ticket extends BaseTicket
     public function __construct(array $attributes = [])
     {
         $this->mergeFillable([
+            'user_id',
+            'title',
+            'message',
             'mama_id',
             'track_number',
             'status'

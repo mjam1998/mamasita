@@ -15,6 +15,7 @@
     <link href="{{asset('front/assets/bootstrap/tagify.css')}}" rel="stylesheet">
 
     <link rel="stylesheet" href="{{asset('admin/assets/css/style.css')}}"/>
+    <link rel="stylesheet" href="{{ asset('admin/assets/css/panel.css') }}"/>
 
     @livewireStyles
 </head>
@@ -37,192 +38,33 @@
 
         <nav class="sidebar-nav" aria-label="منوی مدیریت">
             <span class="nav-heading">منوی اصلی</span>
+            @php($isMamaPanel = auth()->user()->hasAnyRole(['mama', 'pending-mama']))
 
-
+            @if(auth()->user()->hasRole('user') || auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('mama'))
             <a
-                class="sidebar-link {{ request()->routeIs('user.index') ? 'active' : '' }}"
+                class="sidebar-link {{ request()->routeIs('user.index', 'mama.index') ? 'active' : '' }}"
                 data-page="courses"
                 data-title="  داشبورد"
                 type="button"
-                href="{{route('admin.index')}}"
+                href="{{ route($isMamaPanel ? 'mama.index' : 'user.index') }}"
             >
                 <i class="bi  bi-grid-1x2-fill"></i><span> داشبورد </span>
             </a>
 
-
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.course-orders.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" سفارشات دوره آموزشی"
-                type="button"
-                href="{{route('admin.course-orders.index')}}"
-            >
-                <i class="bi bi-bag-heart"></i><span> سفارشات دوره آموزشی </span>
+            <a class="sidebar-link {{ request()->routeIs('user.profile.*', 'mama.profile.*') ? 'active' : '' }}" href="{{ route($isMamaPanel ? 'mama.profile.edit' : 'user.profile.edit') }}">
+                <i class="bi bi-person-vcard"></i><span>پروفایل کاربری</span>
             </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.plan.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" پلن ها"
-                type="button"
-                href="{{route('admin.plan.index')}}"
-            >
-                <i class="bi bi-gem"></i><span>پلن ها </span>
+            @endif
+            @if(auth()->user()->hasRole('user') || auth()->user()->hasRole('super-admin'))
+                <a class="sidebar-link {{ request()->routeIs('user.pays.*') ? 'active' : '' }}" href="{{ route('user.pays.index') }}">
+                    <i class="bi bi-receipt-cutoff"></i><span>پرداخت‌های من</span>
+                </a>
+            @endif
+            @if(auth()->user()->hasRole('user') || auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('mama'))
+            <a class="sidebar-link {{ request()->routeIs('user.tickets.*', 'mama.tickets.*') ? 'active' : '' }}" href="{{ route($isMamaPanel ? 'mama.tickets.index' : 'user.tickets.index') }}">
+                <i class="bi bi-chat-dots"></i><span>تیکت‌های پشتیبانی</span>
             </a>
-
-            <!-- آیتم بازشوی کاربران -->
-            <div class="sidebar-dropdown">
-                <button
-                    class="sidebar-link w-100 {{ request()->routeIs('admin.list.*') ? 'active' : '' }}"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#usersSubmenu"
-                    aria-expanded="false"
-                    aria-controls="usersSubmenu"
-                >
-                    <i class="bi-person-hearts"></i>
-                    <span>لیست کاربران</span>
-                    <i class="bi bi-chevron-down submenu-arrow ms-auto"></i>
-                </button>
-
-                <div class="collapse sidebar-submenu" id="usersSubmenu">
-                    <ul class="submenu-list">
-                        <li>
-                            <a href="{{route('admin.list.all')}}" class="sidebar-sublink ">
-                                <span class="sublink-dot"></span>
-                                <span>همه کاربران</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{route('admin.list.mama')}}" class="sidebar-sublink">
-                                <span class="sublink-dot"></span>
-                                <span>ماماها</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{route('admin.list.pending.mama')}}" class="sidebar-sublink">
-                                <span class="sublink-dot"></span>
-                                <span>ماماهای درانتظار بررسی</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.pay.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" پرداخت ها"
-                type="button"
-                href="{{route('admin.pay.index')}}"
-            >
-                <i class="bi bi-cash-coin"></i><span>پرداخت‌های سایت </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.user-pays.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" پرداخت ها"
-                type="button"
-                href="{{route('admin.user-pays.index')}}"
-            >
-                <i class="bi bi-receipt-cutoff"></i><span>پرداخت‌های کاربران </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.online-visit.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" لیست اشتراک ویزیت انلاین"
-                type="button"
-                href="{{route('admin.online-visit.index')}}"
-            >
-                <i class="bi bi-phone"></i><span> اشتراک های ویزیت آنلاین </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.doula-subscription.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" لیست اشتراک ماما همراه"
-                type="button"
-                href="{{route('admin.doula-subscription.index')}}"
-            >
-                <i class="bi bi-heart-pulse-fill"></i><span> اشتراک های ماما همراه </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.monthly-subscriptions.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" لیست اشتراک ماهانه"
-                type="button"
-                href="{{route('admin.monthly-subscriptions.index')}}"
-            >
-                <i class="bi bi-calendar2-check-fill"></i><span> اشتراک های ماهانه </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.ticket.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" تیکت ها"
-                type="button"
-                href="{{route('admin.ticket.index')}}"
-            >
-                <i class="bi bi-chat-dots"></i><span>تیکت ها </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.videos.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" ویدئو ها"
-                type="button"
-                href="{{route('admin.videos.index')}}"
-            >
-                <i class="bi bi-film"></i><span>ویدئو ها </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.calls.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" تماس ها"
-                type="button"
-                href="{{route('admin.calls.index')}}"
-            >
-                <i class="bi bi-telephone"></i><span>تماس ها </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.blogs.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" مقالات"
-                type="button"
-                href="{{route('admin.blogs.index')}}"
-            >
-                <i class="bi bi-file-earmark-text"></i><span> مقالات </span>
-            </a>
-
-
-            <span class="nav-heading secondary-heading">مدیریت سیستم</span>
-
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.extra-pages.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" صفحات اضافه"
-                type="button"
-                href="{{route('admin.extra-pages.index')}}"
-            >
-                <i class="bi bi-browser-chrome"></i><span> صفحات اضافه </span>
-            </a>
-
-            <a
-                class="sidebar-link {{ request()->routeIs('admin.home-section.*') ? 'active' : '' }}"
-                data-page="courses"
-                data-title=" تنظیمات صفحه اصلی"
-                type="button"
-                href="{{route('admin.home-section.edit')}}"
-            >
-                <i class="bi bi-gear"></i><span> تنظیمات صفحه اصلی </span>
-            </a>
+            @endif
 
         </nav>
 
