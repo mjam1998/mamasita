@@ -19,6 +19,7 @@ class SubscriptionTable extends Component
     protected $paginationTheme = 'bootstrap';
 
     public string $type = 'online-visits';
+    public string $context = 'user';
     public string $searchInput = '';
     public string $statusInput = '';
     public string $dateInput = '';
@@ -32,10 +33,14 @@ class SubscriptionTable extends Component
     public string $provinceId = '';
     public string $cityId = '';
 
-    public function mount(string $type): void
+    public function mount(string $type, string $context = 'user'): void
     {
         abort_unless(in_array($type, ['online-visits', 'doula', 'monthly'], true), 404);
+        abort_unless(in_array($context, ['user', 'mama'], true), 404);
+        abort_unless($context !== 'mama' || auth()->user()->hasAnyRole(['mama', 'super-admin']), 403);
+        abort_unless($context !== 'user' || auth()->user()->hasAnyRole(['user', 'super-admin']), 403);
         $this->type = $type;
+        $this->context = $context;
     }
 
     public function applySearch(): void
@@ -66,13 +71,17 @@ class SubscriptionTable extends Component
 
     public function render()
     {
+        abort_unless($this->context !== 'mama' || auth()->user()->hasAnyRole(['mama', 'super-admin']), 403);
+        abort_unless($this->context !== 'user' || auth()->user()->hasAnyRole(['user', 'super-admin']), 403);
+
         $model = match ($this->type) {
             'online-visits' => OnlineVisit::class,
             'doula' => DoulaSubscription::class,
             default => MonthlySubscription::class,
         };
         $statusCases = $this->type === 'doula' ? DoulaSubscriptionStatus::cases() : SubscriptionStatus::cases();
-        $query = $model::query()->where('user_id', auth()->id())->with(['mama', 'plan']);
+        $ownerColumn = $this->context === 'mama' ? 'mama_id' : 'user_id';
+        $query = $model::query()->where($ownerColumn, auth()->id())->with(['mama', 'user', 'plan']);
 
         $query->when($this->search !== '', fn ($q) => $q->where('track_number', 'like', "%{$this->search}%"))
             ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
@@ -91,6 +100,7 @@ class SubscriptionTable extends Component
             'records' => $query->latest()->paginate(15),
             'statuses' => $statusCases,
             'provinces' => $this->type === 'doula' ? Province::query()->orderBy('name')->get() : collect(),
+            'context' => $this->context,
         ]);
     }
 }

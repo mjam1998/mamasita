@@ -16,14 +16,14 @@
             </div>
         @endforeach
     </div>
-    @if($ticket->status === 'open' && ! $ticket->is_locked)
+    @if($canReply)
         <form method="POST" enctype="multipart/form-data" action="{{ route($prefix.'.tickets.reply', $ticket) }}" class="panel-card panel-card__body">
             @csrf
             <label class="form-label">ارسال پاسخ</label><textarea name="message" class="form-control custom-input mb-3" rows="4" required>{{ old('message') }}</textarea>
             <div class="panel-form-actions"><input type="file" name="attachment" class="form-control custom-input" style="max-width:420px"><button class="btn btn-theme-primary"><i class="bi bi-send ms-1"></i>ارسال</button></div>
         </form>
     @else
-        <div class="alert alert-secondary">این تیکت بسته است و امکان ارسال پاسخ ندارد.</div>
+        <div class="alert alert-secondary">این تیکت فقط برای مشاهده است یا امکان ارسال پاسخ ندارد.</div>
     @endif
 </div>
 @endsection

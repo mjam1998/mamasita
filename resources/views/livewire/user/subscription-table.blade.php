@@ -61,7 +61,7 @@
                 <thead><tr>
                     <th class="text-center">کد پیگیری</th>
 
-                    @if($type === 'doula') <th class="text-center">محدوده</th> @else <th class="text-center">ماما</th> @endif
+                    @if($type === 'doula') <th class="text-center">محدوده</th> @elseif($context === 'mama') <th class="text-center">کاربر</th> @else <th class="text-center">ماما</th> @endif
                     @if($type === 'monthly') <th class="text-center">دوره</th> @endif
                     <th class="text-center">وضعیت</th><th class="text-center">تاریخ ثبت</th><th class="text-center">جزئیات</th>
                 </tr></thead>
@@ -71,13 +71,14 @@
                         <td class="text-center fw-bold text-primary" dir="ltr">{{ $record->track_number }}</td>
                         <td class="text-center">
                             @if($type === 'doula') {{ $record->province?->name ?? '—' }}، {{ $record->city?->name ?? '—' }}
+                            @elseif($context === 'mama') {{ $record->user?->first_name }} {{ $record->user?->last_name }}
                             @elseif($record->mama) {{ $record->mama->first_name }} {{ $record->mama->last_name }}
                             @else <span class="text-muted">هنوز تعیین نشده</span> @endif
                         </td>
                         @if($type === 'monthly') <td class="text-center">{{ $record->month_period }} ماه</td> @endif
                         <td class="text-center"><span class="badge bg-light text-dark border">{{ $record->status->label() }}</span></td>
                         <td class="text-center text-muted">{{ \Morilog\Jalali\Jalalian::fromDateTime($record->created_at)->format('Y/m/d') }}</td>
-                        <td class="text-center"><a class="btn btn-sm btn-action text-decoration-none" href="{{ route('user.subscriptions.show', [$type, $record->id]) }}"><i class="bi bi-eye ms-1"></i>مشاهده</a></td>
+                        <td class="text-center"><a class="btn btn-sm btn-action text-decoration-none" href="{{ route($context === 'mama' ? 'mama.subscriptions.show' : 'user.subscriptions.show', [$type, $record->id]) }}"><i class="bi bi-eye ms-1"></i>مشاهده</a></td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="text-center py-4 text-muted">اشتراکی با این مشخصات پیدا نشد.</td></tr>

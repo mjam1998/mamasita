@@ -69,17 +69,18 @@ abstract class TicketController extends Controller
 
     public function show(Request $request, Ticket $ticket)
     {
-        abort_unless(auth()->user()->hasRole('super-admin') || $ticket->user_id === auth()->user()->id, 403);
         abort_unless($this->queryFor($request)->whereKey($ticket->id)->exists(), 404);
         $ticket->load(['messages.user', 'user', 'mama']);
+        $canReply = $ticket->status === 'open' && ! $ticket->is_locked
+            && (! $this->isMamaContext() || (int) $ticket->mama_id === (int) $request->user()->id);
 
-        return view('panel.ticket.show', ['ticket' => $ticket, 'prefix' => $this->prefix()]);
+        return view('panel.ticket.show', ['ticket' => $ticket, 'prefix' => $this->prefix(), 'canReply' => $canReply]);
     }
 
     public function reply(Request $request, Ticket $ticket)
     {
-        abort_unless(auth()->user()->hasRole('super-admin') || $ticket->user_id === auth()->user()->id, 403);
         abort_unless($this->queryFor($request)->whereKey($ticket->id)->exists(), 404);
+        abort_unless(! $this->isMamaContext() || (int) $ticket->mama_id === (int) $request->user()->id, 403, 'به تیکت‌های پشتیبانی فقط ادمین پاسخ می‌دهد.');
         abort_if($ticket->status === 'closed' || $ticket->is_locked, 403);
         $data = $request->validate([
             'message' => ['required', 'string', 'max:10000'],
@@ -97,7 +98,6 @@ abstract class TicketController extends Controller
 
     public function attachment(Request $request, Ticket $ticket, string $filename)
     {
-        abort_unless(auth()->user()->hasRole('super-admin') || $ticket->user_id === auth()->user()->id, 403);
         abort_unless($this->queryFor($request)->whereKey($ticket->id)->exists(), 404);
         abort_unless($ticket->messages()->where('attachment', $filename)->exists(), 404);
         $path = 'tickets/attachments/'.$filename;
@@ -111,6 +111,14 @@ abstract class TicketController extends Controller
         $query = Ticket::query();
         if ($request->user()->hasRole('super-admin')) {
             return $query;
+        }
+
+        if ($this->isMamaContext()) {
+            return $query->where(function ($tickets) use ($request) {
+                $tickets->where(function ($support) use ($request) {
+                    $support->where('user_id', $request->user()->id)->whereNull('mama_id');
+                })->orWhere('mama_id', $request->user()->id);
+            });
         }
 
         return $query->where(function ($tickets) use ($request) {

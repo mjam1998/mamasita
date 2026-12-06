@@ -24,6 +24,7 @@ class Call extends Model
         'rate' => Rate::class,
         'start_at' => 'datetime',
         'expire_at' => 'datetime',
+        'called_at' => 'datetime',
     ];
 
     public function monthlySubscription()

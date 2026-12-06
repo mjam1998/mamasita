@@ -5,8 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="description" content=" پنل کاربری ماماسیتا"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>پنل کاربری ماماسیتا</title>
 
+
+    @if(auth()->user()->hasRole('user'))
+        <title>پنل کاربری ماماسیتا</title>
+    @else
+        <title>پنل ماما ماماسیتا</title>
+    @endif
     <link rel="stylesheet" href="{{asset('front/assets/bootstrap/bootstrap.rtl.min.css')}}"/>
     <link rel="stylesheet" href="{{asset('front/assets/bootstrap/bootstrap-icons.css')}}"/>
     <link href="{{asset('front/assets/bootstrap/choices.min.css')}}" rel="stylesheet" />
@@ -25,7 +30,13 @@
         <div class="sidebar-brand">
             <div class=""><img src="{{asset('front/assets/img/logo.png')}}" style="width: 40px;height: 50px;"
                                alt="ماماسیتا"></div>
-            <div><strong>ماماسیتا</strong><span>پنل کاربری</span></div>
+            <div><strong>ماماسیتا</strong>
+                @if(auth()->user()->hasRole('user'))
+                <span>پنل کاربری</span>
+                @else
+                    <span>پنل ماما</span>
+                @endif
+            </div>
             <button
                 class="icon-btn sidebar-close d-lg-none"
                 id="closeSidebar"
@@ -67,6 +78,17 @@
                 </a>
                 <a class="sidebar-link {{ request()->routeIs('user.subscriptions.monthly') ? 'active' : '' }}" href="{{ route('user.subscriptions.monthly') }}">
                     <i class="bi bi-calendar2-check"></i><span>اشتراک ماهانه من</span>
+                </a>
+            @endif
+            @if(auth()->user()->hasRole('mama'))
+                <a class="sidebar-link {{ request()->routeIs('mama.subscriptions.online-visits') ? 'active' : '' }}" href="{{ route('mama.subscriptions.online-visits') }}">
+                    <i class="bi bi-camera-video"></i><span>ویزیت‌های آنلاین</span>
+                </a>
+                <a class="sidebar-link {{ request()->routeIs('mama.subscriptions.doula') ? 'active' : '' }}" href="{{ route('mama.subscriptions.doula') }}">
+                    <i class="bi bi-heart-pulse"></i><span>اشتراک‌های ماما همراه</span>
+                </a>
+                <a class="sidebar-link {{ request()->routeIs('mama.subscriptions.monthly') || request()->routeIs('mama.subscriptions.calls.*') ? 'active' : '' }}" href="{{ route('mama.subscriptions.monthly') }}">
+                    <i class="bi bi-calendar2-check"></i><span>اشتراک‌های ماهانه</span>
                 </a>
             @endif
             @if(auth()->user()->hasRole('user') || auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('mama'))

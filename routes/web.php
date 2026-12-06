@@ -25,6 +25,7 @@ use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Mama\MamaInformationController;
 use App\Http\Controllers\Mama\PanelController as MamaPanelController;
 use App\Http\Controllers\Mama\ProfileController as MamaProfileController;
+use App\Http\Controllers\Mama\SubscriptionController as MamaSubscriptionController;
 use App\Http\Controllers\Mama\TicketController as MamaTicketController;
 use App\Http\Controllers\MamaDocumentController;
 use App\Http\Controllers\TicketAttachmentController;
@@ -276,6 +277,17 @@ Route::middleware(['auth', 'role:super-admin|mama'])
         Route::get('/profile', [MamaProfileController::class, 'edit'])->name('mama.profile.edit');
 
         Route::get('/index', [MamaPanelController::class, 'index'])->name('mama.index');
+
+        Route::prefix('/subscriptions')->name('mama.subscriptions.')->group(function () {
+            Route::get('/online-visits', [MamaSubscriptionController::class, 'onlineVisits'])->name('online-visits');
+            Route::get('/doula', [MamaSubscriptionController::class, 'doula'])->name('doula');
+            Route::get('/monthly', [MamaSubscriptionController::class, 'monthly'])->name('monthly');
+            Route::get('/{type}/{subscription}', [MamaSubscriptionController::class, 'show'])->name('show');
+            Route::post('/doula/{subscription}/status', [MamaSubscriptionController::class, 'updateDoulaStatus'])->name('doula.status');
+            Route::get('/monthly/{subscription}/calls/{call}', [MamaSubscriptionController::class, 'showCall'])->name('calls.show');
+            Route::put('/monthly/{subscription}/calls/{call}', [MamaSubscriptionController::class, 'updateCall'])->name('calls.update');
+            Route::put('/doula/{subscription}/description', [MamaSubscriptionController::class, 'updateDoulaDescription'])->name('doula.description');
+        });
 
         Route::get('/tickets', [MamaTicketController::class, 'index'])->name('mama.tickets.index');
         Route::get('/tickets/create', [MamaTicketController::class, 'create'])->name('mama.tickets.create');

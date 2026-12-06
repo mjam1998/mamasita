@@ -41,11 +41,19 @@ class TicketTable extends Component
     public function render()
     {
         $user = auth()->user();
+        abort_unless(in_array($this->context, ['user', 'mama'], true), 404);
         $tickets = Ticket::query()
-            ->when(! $user->hasRole('super-admin'), function ($query) use ($user) {
-                $query->where(function ($owned) use ($user) {
-                    $owned->where('user_id', $user->id);
+            ->when(! $user->hasRole('super-admin') && $this->context === 'mama', function ($query) use ($user) {
+                abort_unless($user->hasRole('mama'), 403);
+                $query->where(function ($tickets) use ($user) {
+                    $tickets->where(function ($support) use ($user) {
+                        $support->where('user_id', $user->id)->whereNull('mama_id');
+                    })->orWhere('mama_id', $user->id);
                 });
+            })
+            ->when(! $user->hasRole('super-admin') && $this->context === 'user', function ($query) use ($user) {
+                abort_unless($user->hasAnyRole(['user', 'super-admin']), 403);
+                $query->where('user_id', $user->id);
             })
             ->when($this->search !== '', function ($query) {
                 $query->where(function ($matches) {
