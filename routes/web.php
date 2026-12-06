@@ -32,7 +32,9 @@ use App\Http\Controllers\TinyMceImageController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
 use App\Http\Controllers\User\TicketController as UserTicketController;
 use App\Http\Controllers\User\UserController;
+use App\Http\Controllers\User\UserSubscriptionController;
 use App\Http\Controllers\User\UserPayController;
+use App\Models\Call;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -244,6 +246,20 @@ Route::middleware(['auth', 'role:super-admin|user'])
 
         Route::get('/pays', [UserPayController::class, 'index'])->name('user.pays.index');
         Route::get('/pays/{userPay}', [UserPayController::class, 'show'])->name('user.pays.show');
+
+        Route::prefix('/subscriptions')->name('user.subscriptions.')->group(function () {
+            Route::get('/online-visits', [UserSubscriptionController::class, 'onlineVisits'])->name('online-visits');
+            Route::get('/doula', [UserSubscriptionController::class, 'doula'])->name('doula');
+            Route::get('/monthly', [UserSubscriptionController::class, 'monthly'])->name('monthly');
+            Route::get('/monthly/{subscription}/calls/{call}', [UserSubscriptionController::class, 'showCall'])->name('calls.show');
+            Route::get('/monthly/{subscription}/weekly-videos/{weeklyVideo}', [UserSubscriptionController::class, 'showWeeklyVideo'])->name('weekly-videos.show');
+            Route::post('/doula/{subscription}/status', [UserSubscriptionController::class, 'updateDoulaStatus'])->name('doula.status');
+            Route::post('/calls/{call}/feedback', [UserSubscriptionController::class, 'saveCallFeedback'])->name('calls.feedback');
+            Route::get('/weekly-videos/{weeklyVideo}/stream', [UserSubscriptionController::class, 'streamWeeklyVideo'])->name('weekly-videos.stream');
+            Route::post('/weekly-videos/{weeklyVideo}/seen', [UserSubscriptionController::class, 'markWeeklyVideoSeen'])->name('weekly-videos.seen');
+            Route::post('/weekly-videos/{weeklyVideo}/feedback', [UserSubscriptionController::class, 'saveWeeklyVideoFeedback'])->name('weekly-videos.feedback');
+            Route::get('/{type}/{subscription}', [UserSubscriptionController::class, 'show'])->name('show');
+        });
 
         Route::get('/tickets', [UserTicketController::class, 'index'])->name('user.tickets.index');
         Route::get('/tickets/create', [UserTicketController::class, 'create'])->name('user.tickets.create');

@@ -59,6 +59,15 @@
                 <a class="sidebar-link {{ request()->routeIs('user.pays.*') ? 'active' : '' }}" href="{{ route('user.pays.index') }}">
                     <i class="bi bi-receipt-cutoff"></i><span>پرداخت‌های من</span>
                 </a>
+                <a class="sidebar-link {{ request()->routeIs('user.subscriptions.online-visits') ? 'active' : '' }}" href="{{ route('user.subscriptions.online-visits') }}">
+                    <i class="bi bi-camera-video"></i><span>ویزیت آنلاین من</span>
+                </a>
+                <a class="sidebar-link {{ request()->routeIs('user.subscriptions.doula') ? 'active' : '' }}" href="{{ route('user.subscriptions.doula') }}">
+                    <i class="bi bi-heart-pulse"></i><span>ماما همراه من</span>
+                </a>
+                <a class="sidebar-link {{ request()->routeIs('user.subscriptions.monthly') ? 'active' : '' }}" href="{{ route('user.subscriptions.monthly') }}">
+                    <i class="bi bi-calendar2-check"></i><span>اشتراک ماهانه من</span>
+                </a>
             @endif
             @if(auth()->user()->hasRole('user') || auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('mama'))
             <a class="sidebar-link {{ request()->routeIs('user.tickets.*', 'mama.tickets.*') ? 'active' : '' }}" href="{{ route($isMamaPanel ? 'mama.tickets.index' : 'user.tickets.index') }}">
