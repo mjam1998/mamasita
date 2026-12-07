@@ -27,6 +27,7 @@ use App\Http\Controllers\Mama\PanelController as MamaPanelController;
 use App\Http\Controllers\Mama\ProfileController as MamaProfileController;
 use App\Http\Controllers\Mama\SubscriptionController as MamaSubscriptionController;
 use App\Http\Controllers\Mama\TicketController as MamaTicketController;
+use App\Http\Controllers\Mama\WalletController as MamaWalletController;
 use App\Http\Controllers\MamaDocumentController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TinyMceImageController;
@@ -281,6 +282,10 @@ Route::middleware(['auth', 'role:super-admin|mama'])
         Route::get('/profile', [MamaProfileController::class, 'edit'])->name('mama.profile.edit');
 
         Route::get('/index', [MamaPanelController::class, 'index'])->name('mama.index');
+
+        Route::get('/wallet', [MamaWalletController::class, 'index'])->name('mama.wallet.index');
+        Route::get('/wallet/payments', [MamaWalletController::class, 'payments'])->name('mama.wallet.payments');
+        Route::post('/wallet/payments', [MamaWalletController::class, 'requestPayment'])->name('mama.wallet.payments.store');
 
         Route::prefix('/subscriptions')->name('mama.subscriptions.')->group(function () {
             Route::get('/online-visits', [MamaSubscriptionController::class, 'onlineVisits'])->name('online-visits');

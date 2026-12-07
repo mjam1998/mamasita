@@ -84,6 +84,12 @@
                 </a>
             @endif
             @if(auth()->user()->hasRole('mama'))
+                <a class="sidebar-link {{ request()->routeIs('mama.wallet.index') ? 'active' : '' }}" href="{{ route('mama.wallet.index') }}">
+                    <i class="bi bi-wallet2"></i><span>کیف پول من</span>
+                </a>
+                <a class="sidebar-link {{ request()->routeIs('mama.wallet.payments*') ? 'active' : '' }}" href="{{ route('mama.wallet.payments') }}">
+                    <i class="bi bi-cash-coin"></i><span>درخواست‌های پرداخت</span>
+                </a>
                 <a class="sidebar-link {{ request()->routeIs('mama.subscriptions.online-visits') ? 'active' : '' }}" href="{{ route('mama.subscriptions.online-visits') }}">
                     <i class="bi bi-camera-video"></i><span>ویزیت‌های آنلاین</span>
                 </a>

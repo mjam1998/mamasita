@@ -40,7 +40,7 @@ class AdminPayController extends Controller
             'type' => 'required|in:1,2',
             'user_id' => 'required|exists:users,id',
             'user_pay_id' => 'required_if:type,2|nullable|exists:user_pays,id',
-            'amount' => 'required|numeric|min:1000',
+            'amount' => 'required|integer|min:1000|max:999999999999999',
             'bank_name' => 'required|string|max:100',
             'iban_number' => 'required|string|max:24',
             'card_number' => 'required|string|max:16',
@@ -50,6 +50,11 @@ class AdminPayController extends Controller
             'user_pay_id.required_if' => 'در حالت بازگشت وجه، انتخاب تراکنش کاربر الزامی است.',
             'paid_at.required' => 'ثبت تاریخ پرداخت الزامی است.',
         ]);
+
+        if ((int) $validated['type'] === AdminPayType::MamaShare->value
+            && ! User::role('mama')->whereKey($validated['user_id'])->exists()) {
+            return back()->withInput()->with('error', 'تسویه سهم فقط برای حساب ماما قابل ثبت است.');
+        }
 
         try {
             DB::transaction(function () use ($validated) {
@@ -240,7 +245,7 @@ class AdminPayController extends Controller
         try {
             DB::transaction(function () use ($adminPay, $newStatus, $validated) {
                 // قفل کردن رکورد پرداختی جهت جلوگیری از ریس کاندیشن
-                $adminPay = AdminPay::where('id', $adminPay->id)->lockForUpdate()->first();
+                $adminPay = AdminPay::where('id', $adminPay->id)->lockForUpdate()->firstOrFail();
 
                 if ($adminPay->status !== AdminPayStatus::Waiting) {
                     throw new Exception('این پرداخت قبلاً تعیین وضعیت شده و وضعیت آن غیرقابل تغییر است.');
@@ -251,34 +256,39 @@ class AdminPayController extends Controller
                     return;
                 }
 
+                $wallet = null;
+                if ($adminPay->type === AdminPayType::MamaShare) {
+                    $wallet = Wallet::query()
+                        ->where('user_id', $adminPay->user_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (! $wallet || $wallet->reservedForAdminPay($adminPay->id) !== (int) $adminPay->amount) {
+                        throw new Exception('رزرو این درخواست با مبلغ آن هم‌خوانی ندارد؛ وضعیت پرداخت تغییر نکرد.');
+                    }
+                }
+
                 // ==========================================
                 // ۱. وضعیت تغییر به کنسل (برگشت وجه به کیف پول)
                 // ==========================================
                 if ($newStatus === AdminPayStatus::Canceled) {
                     if ($adminPay->type === AdminPayType::MamaShare) {
-                        $wallet = Wallet::where('user_id', $adminPay->user_id)->lockForUpdate()->first();
-
-                        if (! $wallet) {
-                            throw new Exception('کیف پول کاربر مورد نظر یافت نشد.');
-                        }
-
-                        // برگشت مبلغ به کل موجودی و موجودی آزاد
-                        $wallet->deposit($adminPay->amount);
+                        $wallet->unblockFunds((int) $adminPay->amount, (int) $adminPay->id);
                         $wallet->refresh();
 
                         // ثبت سند تراکنش واریزی / بازگشت وجه
                         Transaction::create([
                             'wallet_id' => $wallet->id,
-                            'track_number' => strtoupper(Str::random(6)),
+                            'track_number' => $this->uniqueTransactionTrackNumber(),
                             'amount' => $adminPay->amount,
                             'direction' => TransactionDirection::Credit,
-                            'type' => TransactionType::Deposit,
+                            'type' => TransactionType::Unblock,
                             'total_balance_after' => $wallet->total_balance,
                             'available_balance_after' => $wallet->available_balance,
                             'blocked_balance_after' => $wallet->blocked_balance,
                             'referenceable_type' => AdminPay::class,
                             'referenceable_id' => $adminPay->id,
-                            'description' => 'بازگشت وجه سهم ماما به کیف پول به دلیل عدم تایید/لغو پرداخت با پیگیری: '.$adminPay->track_number,
+                            'description' => 'آزادسازی مبلغ درخواست تسویه لغوشده با کد پیگیری: '.$adminPay->track_number,
                         ]);
                     }
 
@@ -293,21 +303,30 @@ class AdminPayController extends Controller
                 // ==========================================
                 elseif ($newStatus === AdminPayStatus::Paid) {
 
+                    if ($adminPay->type === AdminPayType::MamaShare) {
+                        $wallet->settleBlocked((int) $adminPay->amount, (int) $adminPay->id);
+                        $wallet->refresh();
+                        Transaction::create([
+                            'wallet_id' => $wallet->id,
+                            'track_number' => $this->uniqueTransactionTrackNumber(),
+                            'amount' => $adminPay->amount,
+                            'direction' => TransactionDirection::Debit,
+                            'type' => TransactionType::Settle,
+                            'total_balance_after' => $wallet->total_balance,
+                            'available_balance_after' => $wallet->available_balance,
+                            'blocked_balance_after' => $wallet->blocked_balance,
+                            'referenceable_type' => AdminPay::class,
+                            'referenceable_id' => $adminPay->id,
+                            'description' => 'تسویه درخواست پرداخت با کد پیگیری '.$adminPay->track_number,
+                        ]);
+                    }
+
                     $adminPay->update([
                         'status' => AdminPayStatus::Paid,
                         'paid_at' => Jalalian::fromFormat('Y/n/j', $validated['paid_at'])->toCarbon(),
                     ]);
                 }
 
-                // ==========================================
-                // ۳. برگشت به در انتظار پرداخت (Waiting)
-                // ==========================================
-                elseif ($newStatus === AdminPayStatus::Waiting) {
-                    $adminPay->update([
-                        'status' => AdminPayStatus::Waiting,
-                        'paid_at' => null,
-                    ]);
-                }
             });
 
             return redirect()->route('admin.pay.index')->with('success', 'وضعیت پرداخت با موفقیت بروزرسانی شد.');
@@ -315,5 +334,14 @@ class AdminPayController extends Controller
         } catch (Exception $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
+    }
+
+    private function uniqueTransactionTrackNumber(): string
+    {
+        do {
+            $trackNumber = strtoupper(Str::random(10));
+        } while (Transaction::query()->where('track_number', $trackNumber)->exists());
+
+        return $trackNumber;
     }
 }

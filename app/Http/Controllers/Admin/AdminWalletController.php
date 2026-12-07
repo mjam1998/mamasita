@@ -20,6 +20,7 @@ class AdminWalletController extends Controller
 {
     public function showUserWallet(User $user)
     {
+        abort_unless($user->hasRole('mama'), 404);
         $wallet = Wallet::firstOrCreate(['user_id' => $user->id]);
 
         return view('admin.wallets.show', [
@@ -40,6 +41,7 @@ class AdminWalletController extends Controller
 
     public function createTransaction(User $user)
     {
+        abort_unless($user->hasRole('mama'), 404);
         $wallet = Wallet::firstOrCreate(['user_id' => $user->id]);
 
         return view('admin.wallets.transactions.create', [
@@ -52,9 +54,11 @@ class AdminWalletController extends Controller
 
     public function storeTransaction(Request $request, User $user)
     {
+        abort_unless($user->hasRole('mama'), 404);
+
         $validated = $request->validate([
             'action' => ['required', Rule::in(['block', 'unblock'])],
-            'amount' => ['required', 'integer', 'min:1000'],
+            'amount' => ['required', 'integer', 'min:1000', 'max:999999999999999'],
             'description' => ['required', 'string', 'max:2000'],
         ], [
             'action.required' => 'انتخاب نوع عملیات مسدودی یا آزادسازی الزامی است.',
