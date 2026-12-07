@@ -70,6 +70,9 @@
                 <a class="sidebar-link {{ request()->routeIs('user.pays.*') ? 'active' : '' }}" href="{{ route('user.pays.index') }}">
                     <i class="bi bi-receipt-cutoff"></i><span>پرداخت‌های من</span>
                 </a>
+                <a class="sidebar-link {{ request()->routeIs('user.course-orders.*') ? 'active' : '' }}" href="{{ route('user.course-orders.index') }}">
+                    <i class="bi bi-mortarboard"></i><span>سفارش‌های دوره</span>
+                </a>
                 <a class="sidebar-link {{ request()->routeIs('user.subscriptions.online-visits') ? 'active' : '' }}" href="{{ route('user.subscriptions.online-visits') }}">
                     <i class="bi bi-camera-video"></i><span>ویزیت آنلاین من</span>
                 </a>

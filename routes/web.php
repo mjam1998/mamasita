@@ -35,6 +35,7 @@ use App\Http\Controllers\User\TicketController as UserTicketController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\User\UserSubscriptionController;
 use App\Http\Controllers\User\UserPayController;
+use App\Http\Controllers\User\UserCourseOrderController;
 use App\Models\Call;
 use Illuminate\Support\Facades\Route;
 
@@ -247,6 +248,9 @@ Route::middleware(['auth', 'role:super-admin|user'])
 
         Route::get('/pays', [UserPayController::class, 'index'])->name('user.pays.index');
         Route::get('/pays/{userPay}', [UserPayController::class, 'show'])->name('user.pays.show');
+
+        Route::get('/course-orders', [UserCourseOrderController::class, 'index'])->name('user.course-orders.index');
+        Route::get('/course-orders/{courseOrder}', [UserCourseOrderController::class, 'show'])->name('user.course-orders.show');
 
         Route::prefix('/subscriptions')->name('user.subscriptions.')->group(function () {
             Route::get('/online-visits', [UserSubscriptionController::class, 'onlineVisits'])->name('online-visits');
