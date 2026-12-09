@@ -51,6 +51,18 @@
 
             @hasrole('super-admin|manage-course')
             <a
+                class="sidebar-link {{ request()->routeIs('admin.comments.*') ? 'active' : '' }}"
+                data-page="comments"
+                data-title="مدیریت نظرات"
+                type="button"
+                href="{{route('admin.comments.index')}}"
+            >
+                <i class="bi bi-chat-dots"></i><span> مدیریت نظرات </span>
+            </a>
+            @endhasrole
+
+            @hasrole('super-admin|manage-course')
+            <a
                 class="sidebar-link {{ request()->routeIs('admin.courses.*') ? 'active' : '' }}"
                 data-page="courses"
                 data-title="  دوره‌های آموزشی"

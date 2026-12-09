@@ -14,6 +14,8 @@ class Comment extends Model
         'body',
         'admin_response',
         'status',
+        'commentable_type',
+        'commentable_id',
     ];
 
     protected $casts = [

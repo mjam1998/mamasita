@@ -43,6 +43,10 @@
             <ul class="navbar-nav mx-auto gap-1">
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{route('home')}}">صفحه اصلی</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{route('login')}}">ورود/ثبت نام</a></li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('front.courses.*') ? 'active' : '' }}"
+                       href="{{ route('front.courses.index') }}">دوره‌های آموزشی</a>
+                </li>
 
                 @foreach($extraPages as $extraPage)
                     <li class="nav-item">
@@ -103,7 +107,7 @@
                 <h5 class="footer-heading">دسترسی سریع</h5>
                 <ul class="footer-links">
                     <li><a href="#">صفحه اصلی</a></li>
-                    <li><a href="#">دوره‌های آموزشی</a></li>
+                    <li><a href="{{ route('front.courses.index') }}">دوره‌های آموزشی</a></li>
                     <li><a href="#">ویزیت آنلاین</a></li>
                     <li><a href="#">اشتراک مامای همراه</a></li>
                     <li><a href="#">مامای همراه</a></li>

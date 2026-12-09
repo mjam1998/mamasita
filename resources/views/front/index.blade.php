@@ -87,7 +87,7 @@
                 <div class="">
                     <h2 class="section-title">دوره‌های آموزشی آمادگی برای زایمان</h2>
                 </div>
-                <a href="#" class="btn-see-all"><i class="bi bi-arrow-right"></i> مشاهده همه دوره‌ها</a>
+                <a href="{{ route('front.courses.index') }}" class="btn-see-all"><i class="bi bi-arrow-right"></i> مشاهده همه دوره‌ها</a>
             </div>
 
             <div class="slider-wrapper position-relative">
@@ -103,7 +103,7 @@
 
                         @foreach($courses as $course)
                             <div class="course-card">
-                                <div class="course-thumb">
+                                <a class="course-thumb" href="{{ route('front.courses.show', $course->slug) }}">
                                     <img src="{{ asset('courses/'.$course?->image) }}" alt="{{ $course?->image_alt }}"
                                          title="{{ $course?->image_title }}"/>
                                     <div class="play-btn"><i class="bi bi-play-fill"></i></div>
@@ -111,10 +111,10 @@
                                     @if($course->discount_amount)
                                         <span class="discount-ribbon">٪{{ $course->discount_percent }} تخفیف</span>
                                     @endif
-                                </div>
+                                </a>
 
                                 <div class="course-body">
-                                    <h3 class="course-name">{{ $course->name }}</h3>
+                                    <h3 class="course-name"><a href="{{ route('front.courses.show', $course->slug) }}">{{ $course->name }}</a></h3>
 
                                     @if($course->discount_amount)
                                         <div class="course-price-box">
@@ -125,7 +125,7 @@
                                         <p class="course-price">{{ number_format($course->price) }} تومان</p>
                                     @endif
 
-                                    <a href="#" class="btn btn-course">خرید دوره</a>
+                                    <a href="{{ route('front.courses.show', $course->slug) }}" class="btn btn-course">خرید دوره</a>
                                 </div>
                             </div>
                         @endforeach

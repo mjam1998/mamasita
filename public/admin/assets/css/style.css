@@ -1451,3 +1451,21 @@ button {
     border-color: #dc3545 !important;
     box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12) !important;
 }
+
+/* ================================================
+   ADMIN COMMENT RESPONSE
+   ================================================ */
+.admin-response-row > td {
+    background: #fdf7fb;
+}
+
+.admin-response-editor {
+    padding: 0.75rem 0.5rem;
+    border-right: 3px solid var(--primary, #c0396e);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.admin-response-editor textarea {
+    border-radius: 12px;
+}

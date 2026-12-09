@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminBlogController;
 use App\Http\Controllers\Admin\AdminCallController;
+use App\Http\Controllers\Admin\AdminCommentController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminCourseController;
 use App\Http\Controllers\Admin\AdminCourseOrderController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\Admin\UserListController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Front\CourseController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Mama\MamaInformationController;
 use App\Http\Controllers\Mama\PanelController as MamaPanelController;
@@ -34,10 +36,9 @@ use App\Http\Controllers\TinyMceImageController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
 use App\Http\Controllers\User\TicketController as UserTicketController;
 use App\Http\Controllers\User\UserController;
-use App\Http\Controllers\User\UserSubscriptionController;
-use App\Http\Controllers\User\UserPayController;
 use App\Http\Controllers\User\UserCourseOrderController;
-use App\Models\Call;
+use App\Http\Controllers\User\UserPayController;
+use App\Http\Controllers\User\UserSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -67,6 +68,11 @@ Route::prefix('/forgot-password')->group(function () {
 });
 
 Route::get('/page/{slug}', [HomeController::class, 'showPage'])->name('dynamic.page.show');
+
+Route::get('/courses/index', [CourseController::class, 'index'])->name('front.courses.index');
+Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('front.courses.show');
+Route::post('/courses/{course:slug}/comments', [CourseController::class, 'storeComment'])
+    ->middleware('auth')->name('front.courses.comments.store');
 
 Route::prefix('/locations')->group(function () {
     Route::get('/provinces', [LocationController::class, 'provinces'])->name('locations.provinces');
@@ -192,6 +198,11 @@ Route::prefix('/admin')->middleware(['auth', 'role:super-admin|manage-plan|manag
                 Route::post('/store', [AdminCourseController::class, 'store'])->name('admin.courses.store');
                 Route::get('/{course}/edit', [AdminCourseController::class, 'edit'])->name('admin.courses.edit');
                 Route::put('/{course}/update', [AdminCourseController::class, 'update'])->name('admin.courses.update');
+            });
+
+        Route::middleware('role:super-admin|manage-course')
+            ->prefix('/comments')->group(function () {
+                Route::get('/index', [AdminCommentController::class, 'index'])->name('admin.comments.index');
             });
 
         Route::middleware('role:super-admin|manage-monthly-subscription')
