@@ -67,4 +67,25 @@ class MamaType extends Model
     {
         return filled($this->description) ? $this->description : null;
     }
+
+    /**
+     * قیمت ماما همراه: قیمت اختصاصی ماما در اولویت است، در غیر این صورت قیمت پلن.
+     * تخفیف همیشه از پلن ماما همراه خوانده می‌شود.
+     *
+     * @return array{base: int, discount: int, final: int}
+     */
+    public function doulaPrice(?Plan $plan = null): array
+    {
+        $mamaPrice = (int) ($this->user?->mamaInformation?->doula_price ?? 0);
+
+        $base = $mamaPrice > 0 ? $mamaPrice : (int) ($plan?->price ?? 0);
+
+        $discount = $plan ? min((int) $plan->discount_amount, $base) : 0;
+
+        return [
+            'base' => $base,
+            'discount' => $discount,
+            'final' => max(0, $base - $discount),
+        ];
+    }
 }

@@ -148,19 +148,22 @@
                             <h3>مامای همراه</h3>
                             <p>معرفی ماماهای همراه زایمان و متخصص ما</p>
 
-                            <div class="mb-3">
-                                <select id="provinceSelect" class="form-select mb-2" >
-                                    <option value="">انتخاب استان</option>
+                            <form method="GET" action="{{ route('front.doula-mamas.index') }}" class="mb-3">
+                                <select name="province_id" id="home-province" class="form-select mb-2">
+                                    <option value="">همه استان‌ها</option>
+                                    @foreach($provinces as $province)
+                                        <option value="{{ $province->id }}">{{ $province->name }}</option>
+                                    @endforeach
                                 </select>
 
-                                <select id="citySelect" class="form-select" >
-                                    <option value="">انتخاب شهرستان</option>
+                                <select name="city_id" id="home-city" class="form-select">
+                                    <option value="">همه شهرها</option>
                                 </select>
-                            </div>
 
-                            <a href="#" class="btn btn-primary-custom mt-3" style="background-color: #9b5fe4;">
-                                <i class="bi bi-arrow-left"></i> مشاهده ماماها
-                            </a>
+                                <button type="submit" class="btn btn-primary-custom mt-3" style="background-color: #9b5fe4;">
+                                    <i class="bi bi-arrow-left"></i> مشاهده ماماها
+                                </button>
+                            </form>
                         </div>
                         <div class="service-illustration">
                             <img src="{{asset('front/assets/img/banner-left.png')}}" style="max-width: 220px; max-height: 220px;">
@@ -304,3 +307,69 @@
     </section>
 
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const provinceEl = document.getElementById('home-province');
+            const cityEl = document.getElementById('home-city');
+
+            if (!provinceEl || !cityEl || typeof Choices === 'undefined') return;
+
+            new Choices(provinceEl, {
+                searchEnabled: true,
+                placeholderValue: 'همه استان‌ها',
+                searchPlaceholderValue: 'جستجوی استان...',
+                noResultsText: 'استانی یافت نشد',
+                itemSelectText: '',
+                shouldSort: false
+            });
+
+            const cityChoices = new Choices(cityEl, {
+                searchEnabled: true,
+                placeholderValue: 'همه شهرها',
+                searchPlaceholderValue: 'جستجوی شهر...',
+                noResultsText: 'شهری یافت نشد',
+                itemSelectText: '',
+                shouldSort: false
+            });
+
+            provinceEl.addEventListener('change', async function (event) {
+                const provinceId = event.detail ? event.detail.value : this.value;
+
+                cityChoices.clearStore();
+
+                if (!provinceId) {
+                    cityChoices.setChoices([
+                        { value: '', label: 'همه شهرها', selected: true }
+                    ], 'value', 'label', true);
+                    return;
+                }
+
+                cityChoices.setChoices([
+                    { value: '', label: 'در حال دریافت شهرها...', disabled: true, selected: true }
+                ], 'value', 'label', true);
+
+                try {
+                    const response = await fetch(`/locations/provinces/${provinceId}/cities`);
+                    const result = await response.json();
+
+                    const options = (result.data || []).map(city => ({
+                        value: String(city.id),
+                        label: city.name
+                    }));
+
+                    options.unshift({ value: '', label: 'همه شهرها', selected: true });
+
+                    cityChoices.clearStore();
+                    cityChoices.setChoices(options, 'value', 'label', true);
+                } catch (error) {
+                    cityChoices.clearStore();
+                    cityChoices.setChoices([
+                        { value: '', label: 'خطا در دریافت شهرها', disabled: true, selected: true }
+                    ], 'value', 'label', true);
+                }
+            });
+        });
+    </script>
+@endpush

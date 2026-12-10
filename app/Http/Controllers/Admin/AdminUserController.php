@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
@@ -171,6 +172,7 @@ class AdminUserController extends Controller
             'province_id' => 'required|exists:provinces,id',
             'city_id' => 'required|exists:cities,id',
             'doula_price' => 'nullable|numeric|min:0',
+            'doula_site_share' => 'nullable|numeric|min:0',
             'bank_name' => 'required|string|max:255',
             'card_number' => ['required', 'digits:16'],
             'iban_number' => ['required', 'string', 'size:24', 'regex:/^[0-9]{24}$/'],
@@ -188,6 +190,8 @@ class AdminUserController extends Controller
             'city_id.exists' => 'شهر انتخاب شده نامعتبر است.',
             'doula_price.numeric' => 'مبلغ پیشنهادی ماما همراه باید به عدد باشد.',
             'doula_price.min' => 'مبلغ پیشنهادی نمی‌تواند منفی باشد.',
+            'doula_site_share.numeric' => 'سهم سایت ماما همراه باید به عدد باشد.',
+            'doula_site_share.min' => 'سهم سایت ماما همراه نمی‌تواند منفی باشد.',
             'bank_name.required' => 'نام بانک الزامی است.',
             'bank_name.max' => 'نام بانک نباید بیش از ۲۵۵ کاراکتر باشد.',
             'card_number.required' => 'شماره کارت بانکی الزامی است.',
@@ -206,6 +210,16 @@ class AdminUserController extends Controller
             'education_file.mimes' => 'مدرک تحصیلی باید به صورت PDF یا عکس (jpg, png, webp) باشد.',
             'education_file.max' => 'حداکثر حجم فایل مدرک تحصیلی ۱۰ مگابایت است.',
         ]);
+
+        if (
+            filled($validated['doula_price'] ?? null)
+            && filled($validated['doula_site_share'] ?? null)
+            && (int) $validated['doula_site_share'] > (int) $validated['doula_price']
+        ) {
+            throw ValidationException::withMessages([
+                'doula_site_share' => 'سهم سایت نمی‌تواند بیشتر از قیمت اختصاصی ماما همراه باشد.',
+            ]);
+        }
 
         $imageManager = new ImageManager(new Driver);
 

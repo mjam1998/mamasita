@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\UserListController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Front\CourseController;
+use App\Http\Controllers\Front\DoulaMamaController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\OnlineVisitController;
 use App\Http\Controllers\Mama\ActivityDescriptionController as MamaActivityDescriptionController;
@@ -80,6 +81,11 @@ Route::get('/online-visits', [OnlineVisitController::class, 'index'])->name('fro
 Route::get('/online-visits/{mamaType}', [OnlineVisitController::class, 'show'])->name('front.online-visits.show');
 Route::post('/online-visits/{mamaType}/comments', [OnlineVisitController::class, 'storeComment'])
     ->middleware('auth')->name('front.online-visits.comments.store');
+
+Route::get('/doula-mamas', [DoulaMamaController::class, 'index'])->name('front.doula-mamas.index');
+Route::get('/doula-mamas/{mamaType}', [DoulaMamaController::class, 'show'])->name('front.doula-mamas.show');
+Route::post('/doula-mamas/{mamaType}/comments', [DoulaMamaController::class, 'storeComment'])
+    ->middleware('auth')->name('front.doula-mamas.comments.store');
 
 Route::prefix('/locations')->group(function () {
     Route::get('/provinces', [LocationController::class, 'provinces'])->name('locations.provinces');

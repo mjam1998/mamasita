@@ -10,6 +10,7 @@ use App\Models\HomeSection;
 use App\Models\MamaType;
 use App\Models\Page;
 use App\Models\Plan;
+use App\Models\Province;
 
 class HomeController extends Controller
 {
@@ -36,7 +37,16 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->first();
 
-        return view('front.index', compact('homeSection', 'courses', 'blogs', 'onlineVisitMamas', 'onlineVisitPlan'));
+        $provinces = Province::query()->orderBy('name')->get(['id', 'name']);
+
+        return view('front.index', compact(
+            'homeSection',
+            'courses',
+            'blogs',
+            'onlineVisitMamas',
+            'onlineVisitPlan',
+            'provinces'
+        ));
     }
 
     public function showPage($slug)

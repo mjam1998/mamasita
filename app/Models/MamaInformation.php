@@ -23,7 +23,8 @@ class MamaInformation extends Model
         'image_alt',
         'image_title',
         'doula_price',
-        'admin_review'
+        'doula_site_share',
+        'admin_review',
     ];
 
     protected $casts = [
@@ -55,5 +56,31 @@ class MamaInformation extends Model
         return $this->morphMany(Comment::class, 'commentable')
             ->where('status', Status::Active)
             ->with(['user']);
+    }
+
+    /**
+     * سهم سایت برای ماما همراه.
+     * اگر ماما قیمت اختصاصی داشته باشد، سهم سایت ثبت‌شده استفاده می‌شود؛
+     * در غیر این صورت نسبت سهم سایت پلن روی قیمت ماما اعمال می‌شود.
+     */
+    public function doulaSiteShare(?Plan $plan = null): int
+    {
+        $mamaPrice = (int) ($this->doula_price ?? 0);
+
+        if ($mamaPrice > 0) {
+            if ($this->doula_site_share !== null) {
+                return (int) $this->doula_site_share;
+            }
+
+            if ($plan && (int) $plan->price > 0) {
+                $siteShareRatio = max(0, (int) $plan->price - (int) $plan->mama_share) / (int) $plan->price;
+
+                return (int) round($mamaPrice * $siteShareRatio);
+            }
+
+            return 0;
+        }
+
+        return $plan ? max(0, (int) $plan->price - (int) $plan->mama_share) : 0;
     }
 }

@@ -76,6 +76,16 @@
                 @error('mama_share') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
+            {{-- سهم سایت (محاسبه خودکار) --}}
+            <div class="col-12 col-md-4">
+                <label class="form-label">سهم سایت (محاسبه خودکار)</label>
+                <input type="text" id="site-share-preview" class="form-control custom-input" value="0" readonly dir="ltr">
+                <small class="text-muted">سهم سایت = قیمت پلن − سهم ماما</small>
+                <small class="text-muted d-block" id="doula-share-note" style="display:none;">
+                    برای ماما همراه، اگر ماما قیمت اختصاصی داشته باشد، سهم سایت از فیلد «سهم سایت ماما همراه» در پنل ماما خوانده می‌شود.
+                </small>
+            </div>
+
             {{-- تصویر شاخص و پیش‌نمایش --}}
             <div class="col-12 col-md-4">
                 <label class="form-label">تصویر پلن</label>
@@ -146,6 +156,10 @@
         document.addEventListener('DOMContentLoaded', function () {
             const typeSelect = document.getElementById('plan-type');
             const monthWrapper = document.getElementById('month-period-wrapper');
+            const doulaNote = document.getElementById('doula-share-note');
+            const priceEl = document.querySelector('input[name="price"]');
+            const mamaShareEl = document.querySelector('input[name="mama_share"]');
+            const siteShareEl = document.getElementById('site-share-preview');
 
             function toggleMonthField() {
                 if (typeSelect.value === '2') {
@@ -153,10 +167,24 @@
                 } else {
                     monthWrapper.style.display = 'none';
                 }
+
+                if (doulaNote) {
+                    doulaNote.style.display = typeSelect.value === '3' ? 'block' : 'none';
+                }
+            }
+
+            function updateSiteShare() {
+                if (!priceEl || !mamaShareEl || !siteShareEl) return;
+                const price = Number(priceEl.value || 0);
+                const mamaShare = Number(mamaShareEl.value || 0);
+                siteShareEl.value = Math.max(0, price - mamaShare).toLocaleString('en-US');
             }
 
             typeSelect.addEventListener('change', toggleMonthField);
+            if (priceEl) priceEl.addEventListener('input', updateSiteShare);
+            if (mamaShareEl) mamaShareEl.addEventListener('input', updateSiteShare);
             toggleMonthField();
+            updateSiteShare();
         });
     </script>
 @endpush

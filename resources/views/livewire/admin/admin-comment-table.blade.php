@@ -99,6 +99,11 @@
                                    target="_blank" rel="noopener" class="text-decoration-none">
                                     {{ $mamaTypeName }}
                                 </a>
+                            @elseif($comment->commentable->type === \App\Enums\MamaFiled::DoulaSubscription)
+                                <a href="{{ route('front.doula-mamas.show', $comment->commentable) }}"
+                                   target="_blank" rel="noopener" class="text-decoration-none">
+                                    {{ $mamaTypeName }}
+                                </a>
                             @else
                                 <span>{{ $mamaTypeName }}</span>
                             @endif

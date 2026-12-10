@@ -11,6 +11,8 @@
 
     <link href="{{asset('front/assets/fonts/vazirmatn-font-face.css')}}" rel="stylesheet"/>
 
+    <link href="{{asset('front/assets/bootstrap/choices.min.css')}}" rel="stylesheet"/>
+
     <link rel="stylesheet" href="{{asset('front/assets/css/style.css')}}"/>
 
 </head>
@@ -50,6 +52,10 @@
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('front.online-visits.*') ? 'active' : '' }}"
                        href="{{ route('front.online-visits.index') }}">ویزیت آنلاین</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('front.doula-mamas.*') ? 'active' : '' }}"
+                       href="{{ route('front.doula-mamas.index') }}">ماما همراه</a>
                 </li>
 
                 @foreach($extraPages as $extraPage)
@@ -114,7 +120,7 @@
                     <li><a href="{{ route('front.courses.index') }}">دوره‌های آموزشی</a></li>
                     <li><a href="{{ route('front.online-visits.index') }}">ویزیت آنلاین</a></li>
                     <li><a href="#">اشتراک مامای همراه</a></li>
-                    <li><a href="#">مامای همراه</a></li>
+                    <li><a href="{{ route('front.doula-mamas.index') }}">مامای همراه</a></li>
                 </ul>
             </div>
 
@@ -146,6 +152,7 @@
 
 
 <script src="{{asset('front/assets/bootstrap/bootstrap.bundle.min.js')}}"></script>
+<script src="{{asset('front/assets/bootstrap/choices.min.js')}}"></script>
 <script src="{{asset('front/assets/js/script.js')}}"></script>
 @stack('scripts')
 

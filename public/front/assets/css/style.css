@@ -1440,6 +1440,20 @@ img { max-width: 100%; }
   margin-bottom: 0.35rem;
 }
 
+.midwife-location {
+  font-size: 0.78rem;
+  color: var(--text-light);
+  margin-bottom: 0.35rem;
+}
+
+.midwife-location i {
+  color: var(--primary);
+}
+
+.doula-filters {
+  max-width: 1000px;
+}
+
 .mamas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

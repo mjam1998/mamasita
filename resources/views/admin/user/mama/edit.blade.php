@@ -63,6 +63,19 @@
                 @error('doula_price') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
+            {{-- سهم سایت از قیمت اختصاصی ماما همراه --}}
+            <div class="col-12 col-md-6">
+                <label class="form-label">سهم سایت ماما همراه (تومان)</label>
+                <input type="number" name="doula_site_share" value="{{ old('doula_site_share', $mamaInformation->doula_site_share) }}"
+                       min="0" step="1000"
+                       class="form-control custom-input @error('doula_site_share') is-invalid @enderror" placeholder="مثال: 1000000">
+                <small class="text-muted">
+                    فقط زمانی استفاده می‌شود که برای ماما قیمت اختصاصی ماما همراه ثبت شده باشد.
+                    در صورت خالی بودن، بر اساس نسبت سهم سایت پلن ماما همراه محاسبه می‌شود.
+                </small>
+                @error('doula_site_share') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+
         </div>
 
             <label class="form-label">پاسخ / یادداشت بازبینی ادمین</label>
