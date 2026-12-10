@@ -47,6 +47,10 @@
                     <a class="nav-link {{ request()->routeIs('front.courses.*') ? 'active' : '' }}"
                        href="{{ route('front.courses.index') }}">دوره‌های آموزشی</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('front.online-visits.*') ? 'active' : '' }}"
+                       href="{{ route('front.online-visits.index') }}">ویزیت آنلاین</a>
+                </li>
 
                 @foreach($extraPages as $extraPage)
                     <li class="nav-item">
@@ -108,7 +112,7 @@
                 <ul class="footer-links">
                     <li><a href="#">صفحه اصلی</a></li>
                     <li><a href="{{ route('front.courses.index') }}">دوره‌های آموزشی</a></li>
-                    <li><a href="#">ویزیت آنلاین</a></li>
+                    <li><a href="{{ route('front.online-visits.index') }}">ویزیت آنلاین</a></li>
                     <li><a href="#">اشتراک مامای همراه</a></li>
                     <li><a href="#">مامای همراه</a></li>
                 </ul>

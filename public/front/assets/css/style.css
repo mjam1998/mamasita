@@ -1421,3 +1421,48 @@ img { max-width: 100%; }
 }
 
 .pagination .page-item.disabled .page-link { color: var(--text-light); }
+
+/* ================================================
+   ONLINE VISIT MAMAS
+   ================================================ */
+.midwife-desc {
+  font-size: 0.8rem;
+  color: var(--text-mid);
+  line-height: 1.8;
+  margin-bottom: 0.5rem;
+  min-height: 2.8em;
+}
+
+.midwife-price {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.35rem;
+}
+
+.mamas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.mamas-grid .midwife-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.mama-detail-avatar {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 6px solid #fff;
+  box-shadow: 0 12px 40px rgba(192, 57, 110, 0.18);
+}
+
+@media (max-width: 575px) {
+  .mama-detail-avatar {
+    width: 160px;
+    height: 160px;
+  }
+}

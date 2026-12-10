@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Front\CourseController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Front\OnlineVisitController;
 use App\Http\Controllers\Mama\ActivityDescriptionController as MamaActivityDescriptionController;
 use App\Http\Controllers\Mama\MamaInformationController;
 use App\Http\Controllers\Mama\PanelController as MamaPanelController;
@@ -74,6 +75,11 @@ Route::get('/courses/index', [CourseController::class, 'index'])->name('front.co
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('front.courses.show');
 Route::post('/courses/{course:slug}/comments', [CourseController::class, 'storeComment'])
     ->middleware('auth')->name('front.courses.comments.store');
+
+Route::get('/online-visits', [OnlineVisitController::class, 'index'])->name('front.online-visits.index');
+Route::get('/online-visits/{mamaType}', [OnlineVisitController::class, 'show'])->name('front.online-visits.show');
+Route::post('/online-visits/{mamaType}/comments', [OnlineVisitController::class, 'storeComment'])
+    ->middleware('auth')->name('front.online-visits.comments.store');
 
 Route::prefix('/locations')->group(function () {
     Route::get('/provinces', [LocationController::class, 'provinces'])->name('locations.provinces');

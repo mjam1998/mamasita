@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\MamaFiled;
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
 use App\Models\Course;
 use App\Models\HomeSection;
+use App\Models\MamaType;
 use App\Models\Page;
+use App\Models\Plan;
 
 class HomeController extends Controller
 {
@@ -18,7 +21,22 @@ class HomeController extends Controller
 
         $blogs = Blog::query()->where('is_active', true)->latest()->take(12)->get();
 
-        return view('front.index', compact('homeSection', 'courses', 'blogs'));
+        $onlineVisitMamas = MamaType::query()
+            ->activeOfType(MamaFiled::OnlineVisit)
+            ->whereHas('user', fn ($query) => $query->role('mama'))
+            ->with(['user.mamaInformation'])
+            ->withCount(['approvedComments as approved_comments_count'])
+            ->withAvg('approvedComments as approved_comments_avg', 'rate')
+            ->inRandomOrder()
+            ->take(12)
+            ->get();
+
+        $onlineVisitPlan = Plan::query()
+            ->where('type', MamaFiled::OnlineVisit)
+            ->where('is_active', true)
+            ->first();
+
+        return view('front.index', compact('homeSection', 'courses', 'blogs', 'onlineVisitMamas', 'onlineVisitPlan'));
     }
 
     public function showPage($slug)

@@ -10,6 +10,7 @@
         $typeLabels = [
             \App\Models\Course::class => 'دوره آموزشی',
             \App\Models\MamaInformation::class => 'ماما',
+            \App\Models\MamaType::class => 'ماما (حوزه فعالیت)',
         ];
     @endphp
 
@@ -87,6 +88,20 @@
                             <span>
                                 {{ trim(($comment->commentable->user->first_name ?? '').' '.($comment->commentable->user->last_name ?? '')) ?: '—' }}
                             </span>
+                        @elseif($comment->commentable_type === \App\Models\MamaType::class && $comment->commentable)
+                            @php
+                                $mamaTypeUser = $comment->commentable->user;
+                                $mamaTypeName = trim(($mamaTypeUser->first_name ?? '').' '.($mamaTypeUser->last_name ?? '')) ?: '—';
+                            @endphp
+                            <span class="d-block small text-muted">{{ $comment->commentable->type?->label() }}</span>
+                            @if($comment->commentable->type === \App\Enums\MamaFiled::OnlineVisit)
+                                <a href="{{ route('front.online-visits.show', $comment->commentable) }}"
+                                   target="_blank" rel="noopener" class="text-decoration-none">
+                                    {{ $mamaTypeName }}
+                                </a>
+                            @else
+                                <span>{{ $mamaTypeName }}</span>
+                            @endif
                         @else
                             <span class="text-muted">—</span>
                         @endif

@@ -57,6 +57,7 @@
   // Init both sliders
   document.addEventListener('DOMContentLoaded', () => {
     initSlider('coursesTrack', 'coursesPrev', 'coursesNext');
+    initSlider('midwivesTrack', 'midwivesPrev', 'midwivesNext');
     initSlider('blogTrack', 'blogPrev', 'blogNext');
   });
   

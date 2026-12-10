@@ -204,7 +204,7 @@
                     <p class="section-sub"> مشاوره تخصصی با ماماهای مجرب،
                         در هر زمان و مکان</p>
                 </div>
-                <a href="#" class="btn-see-all"><i class="bi bi-arrow-right"></i> مشاهده همه ماماها</a>
+                <a href="{{ route('front.online-visits.index') }}" class="btn-see-all"><i class="bi bi-arrow-right"></i> مشاهده همه ماماها</a>
             </div>
 
             <div class="slider-wrapper position-relative">
@@ -218,49 +218,40 @@
                 <div class="slider-track-outer">
                     <div class="slider-track" id="midwivesTrack">
 
-                        <div class="midwife-card">
-                            <img src="{{asset('front/assets/img/doctor-1.jpg')}}" alt="مریم رضایی" class="midwife-avatar" />
-                            <h4 class="midwife-name">مریم رضایی</h4>
-                            <p class="midwife-role">ماما و مشاور تغذیه بارداری</p>
-                            <div class="midwife-rating">
-                                <i class="bi bi-star-fill text-warning"></i>
-                                <span>۴.۹</span>
-                            </div>
-                            <a href="#" class="btn btn-outline-primary-custom mt-2">مشاهده پروفایل</a>
-                        </div>
+                        @forelse($onlineVisitMamas as $mama)
+                            @php
+                                $mamaUser = $mama->user;
+                                $mamaName = trim(($mamaUser->first_name ?? '').' '.($mamaUser->last_name ?? '')) ?: 'ماما';
+                                $mamaAvatar = $mamaUser?->mamaInformation?->image;
+                                $mamaAvatarUrl = $mamaAvatar
+                                    ? asset('mamas/images/'.$mamaAvatar)
+                                    : asset('front/assets/img/mom.png');
+                                $mamaDescription = $mama->publishedDescription();
+                                $mamaRating = round((float) ($mama->approved_comments_avg ?? 0), 1);
+                            @endphp
 
-                        <div class="midwife-card">
-                            <img src="{{asset('front/assets/img/doctor-2.jfif')}}" alt="سارا نادری" class="midwife-avatar" />
-                            <h4 class="midwife-name">سارا نادری</h4>
-                            <p class="midwife-role">ماما و متخصص زایمان طبیعی</p>
-                            <div class="midwife-rating">
-                                <i class="bi bi-star-fill text-warning"></i>
-                                <span>۴.۸</span>
+                            <div class="midwife-card">
+                                <img src="{{ $mamaAvatarUrl }}" alt="{{ $mamaName }}" class="midwife-avatar" />
+                                <h4 class="midwife-name">{{ $mamaName }}</h4>
+                                <p class="midwife-role">
+                                    {{ \Illuminate\Support\Str::limit($mamaDescription ?: 'مامای ویزیت آنلاین', 70) }}
+                                </p>
+                                <div class="midwife-rating">
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                    <span>{{ $mama->approved_comments_count > 0 ? number_format($mamaRating, 1) : 'جدید' }}</span>
+                                </div>
+                                @if($onlineVisitPlan)
+                                    <div class="midwife-price">
+                                        {{ number_format(max(0, $onlineVisitPlan->price - ($onlineVisitPlan->discount_amount ?? 0))) }} تومان
+                                    </div>
+                                @endif
+                                <a href="{{ route('front.online-visits.show', $mama) }}" class="btn btn-outline-primary-custom mt-2">مشاهده پروفایل</a>
                             </div>
-                            <a href="#" class="btn btn-outline-primary-custom mt-2">مشاهده پروفایل</a>
-                        </div>
-
-                        <div class="midwife-card">
-                            <img src="{{asset('front/assets/img/doctor-3.webp')}}" alt="الهام کاظمی" class="midwife-avatar" />
-                            <h4 class="midwife-name">الهام کاظمی</h4>
-                            <p class="midwife-role">ماما و مشاور شیردهی</p>
-                            <div class="midwife-rating">
-                                <i class="bi bi-star-fill text-warning"></i>
-                                <span>۴.۷</span>
+                        @empty
+                            <div class="midwife-card">
+                                <p class="text-muted mb-0">در حال حاضر مامای ویزیت آنلاین فعالی وجود ندارد.</p>
                             </div>
-                            <a href="#" class="btn btn-outline-primary-custom mt-2">مشاهده پروفایل</a>
-                        </div>
-
-                        <div class="midwife-card">
-                            <img src="{{asset('front/assets/img/doctor-4.jpg')}}" alt="نرگس احمدی" class="midwife-avatar" />
-                            <h4 class="midwife-name">نرگس احمدی</h4>
-                            <p class="midwife-role">ماما و مشاور دوران بارداری</p>
-                            <div class="midwife-rating">
-                                <i class="bi bi-star-fill text-warning"></i>
-                                <span>۴.۷</span>
-                            </div>
-                            <a href="#" class="btn btn-outline-primary-custom mt-2">مشاهده پروفایل</a>
-                        </div>
+                        @endforelse
 
                     </div><!-- /slider-track -->
                 </div><!-- /slider-track-outer -->

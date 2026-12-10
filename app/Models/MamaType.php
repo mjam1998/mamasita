@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MamaFiled;
 use App\Enums\Status;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class MamaType extends Model
 {
@@ -31,6 +32,23 @@ class MamaType extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function scopeActiveOfType($query, MamaFiled $type)
+    {
+        return $query->where('type', $type->value)->where('status', Status::Active);
+    }
+
+    public function comments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable');
+    }
+
+    public function approvedComments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable')
+            ->where('status', Status::Active)
+            ->with(['user']);
     }
 
     /**
