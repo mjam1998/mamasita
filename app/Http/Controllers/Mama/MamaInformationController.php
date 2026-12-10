@@ -217,13 +217,30 @@ class MamaInformationController extends Controller
             ]);
 
             // حوزه‌های فعالیت: حذف قبلی‌ها و ثبت جدید با Status::Pending
+            // متن‌های تاییدشده/در انتظار هر حوزه برای حفظ شدن نگه داشته می‌شوند
+            $existingDescriptions = $user->mamaTypes()
+                ->get()
+                ->keyBy(fn ($item) => $item->type->value)
+                ->map(fn ($item) => $item->only([
+                    'description',
+                    'pending_description',
+                    'description_status',
+                    'description_admin_review',
+                    'description_submitted_at',
+                    'description_approved_at',
+                ]));
+
             $user->mamaTypes()->delete();
 
             foreach ($data['types'] as $typeValue) {
-                $user->mamaTypes()->create([
+                $mamaType = $user->mamaTypes()->create([
                     'type' => (int) $typeValue,
                     'status' => Status::Pending,
                 ]);
+
+                if ($existing = $existingDescriptions->get((int) $typeValue)) {
+                    $mamaType->update($existing);
+                }
             }
         });
 

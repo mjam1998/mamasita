@@ -84,6 +84,9 @@
                 </a>
             @endif
             @if(auth()->user()->hasRole('mama'))
+                <a class="sidebar-link {{ request()->routeIs('mama.activity-descriptions.*') ? 'active' : '' }}" href="{{ route('mama.activity-descriptions.index') }}">
+                    <i class="bi bi-file-earmark-text"></i><span>متن حوزه‌های فعالیت</span>
+                </a>
                 <a class="sidebar-link {{ request()->routeIs('mama.wallet.index') ? 'active' : '' }}" href="{{ route('mama.wallet.index') }}">
                     <i class="bi bi-wallet2"></i><span>کیف پول من</span>
                 </a>

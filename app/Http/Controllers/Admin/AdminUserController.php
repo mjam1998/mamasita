@@ -324,6 +324,51 @@ class AdminUserController extends Controller
         return back()->with('success', 'حوزه‌ها و تقاضاهای فعالیت ماما با موفقیت به‌روزرسانی شدند.');
     }
 
+    public function updateTypeDescription(Request $request, User $user, MamaType $mamaType)
+    {
+        abort_unless($mamaType->user_id === $user->id, 404);
+
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['approve', 'reject'])],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'admin_review' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'action.required' => 'عملیات مشخص نشده است.',
+            'action.in' => 'عملیات انتخاب‌شده نامعتبر است.',
+            'description.max' => 'متن حوزه فعالیت نباید بیش از ۵۰۰۰ کاراکتر باشد.',
+            'admin_review.max' => 'توضیحات ادمین نباید بیش از ۲۰۰۰ کاراکتر باشد.',
+        ]);
+
+        if ($data['action'] === 'approve') {
+            $finalDescription = filled($data['description'] ?? null)
+                ? $data['description']
+                : ($mamaType->pending_description ?? $mamaType->description);
+
+            if (blank($finalDescription)) {
+                return back()->withErrors([
+                    'description' => 'متنی برای تایید وجود ندارد.',
+                ]);
+            }
+
+            $mamaType->update([
+                'description' => $finalDescription,
+                'pending_description' => null,
+                'description_status' => Status::Active,
+                'description_admin_review' => null,
+                'description_approved_at' => now(),
+            ]);
+
+            return back()->with('success', 'متن حوزه «'.$mamaType->type->label().'» تایید شد.');
+        }
+
+        $mamaType->update([
+            'description_status' => Status::Inactive,
+            'description_admin_review' => $data['admin_review'] ?? null,
+        ]);
+
+        return back()->with('success', 'متن حوزه «'.$mamaType->type->label().'» رد شد.');
+    }
+
     public function search(Request $request): JsonResponse
     {
         $q = trim($request->input('q', ''));

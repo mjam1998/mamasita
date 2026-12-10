@@ -148,7 +148,7 @@
                     </div>
                     @if($doulaSubscription->doula_date)
                         <div class="ov-row">
-                            <span class="ov-label">تاریخ دولا</span>
+                            <span class="ov-label">تاریخ زایمان</span>
                             <span class="ov-value">
                                 {{ \Morilog\Jalali\Jalalian::fromDateTime($doulaSubscription->doula_date)->format('Y/m/d') }}
                             </span>

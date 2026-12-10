@@ -24,6 +24,13 @@
         </div>
     @endif
 
+    @if($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ $errors->first() }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
     <form action="{{ route('admin.mamas.fields.update', $user) }}" method="POST">
         @csrf
         @method('PUT')
@@ -123,6 +130,80 @@
                             </select>
                         </div>
 
+                        {{-- متن حوزه فعالیت --}}
+                        @if($isRegistered)
+                            @php
+                                $descStatus = $currentRecord->description_status;
+                            @endphp
+
+                            <hr class="my-3">
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-bold" style="color: var(--text-mid);">
+                                    <i class="bi bi-file-earmark-text me-1" style="color: var(--primary);"></i> متن حوزه فعالیت
+                                </span>
+                                @if($descStatus === null)
+                                    <span class="badge bg-secondary-subtle text-secondary">بدون متن</span>
+                                @elseif($descStatus === \App\Enums\Status::Active)
+                                    <span class="badge bg-success-subtle text-success">تایید شده</span>
+                                @elseif($descStatus === \App\Enums\Status::Inactive)
+                                    <span class="badge bg-danger-subtle text-danger">رد شده</span>
+                                @else
+                                    <span class="badge bg-warning-subtle text-warning">در انتظار بررسی</span>
+                                @endif
+                            </div>
+
+                            @if($currentRecord->description)
+                                <div class="mb-2 p-2 rounded-2" style="background: #fafafa; border: 1px dashed var(--border); font-size: .8rem; white-space: pre-line; max-height: 140px; overflow: auto;">
+                                    <div class="text-muted mb-1" style="font-size: .72rem;">متن منتشرشده:</div>
+                                    {{ $currentRecord->description }}
+                                </div>
+                            @endif
+
+                            @if($currentRecord->pending_description)
+                                <div class="mb-2 p-2 rounded-2" style="background: #fff8e1; border: 1px dashed #ffe08a; font-size: .8rem; white-space: pre-line; max-height: 140px; overflow: auto;">
+                                    <div class="text-muted mb-1" style="font-size: .72rem;">متن ارسال‌شده (در انتظار بررسی):</div>
+                                    {{ $currentRecord->pending_description }}
+                                </div>
+                            @endif
+
+                            @if($descStatus === \App\Enums\Status::Inactive && $currentRecord->description_admin_review)
+                                <div class="alert alert-danger py-1 px-2 small mb-2">
+                                    نظر ادمین: {{ $currentRecord->description_admin_review }}
+                                </div>
+                            @endif
+
+                            <label class="form-label small fw-bold" style="color: var(--text-mid);">
+                                متن نهایی (قابل ویرایش توسط ادمین)
+                            </label>
+                            <textarea name="description"
+                                      form="desc-form-{{ $currentRecord->id }}"
+                                      rows="4"
+                                      maxlength="5000"
+                                      class="form-control form-control-sm mb-2"
+                                      placeholder="متن تاییدشده حوزه فعالیت...">{{ $currentRecord->pending_description ?? $currentRecord->description }}</textarea>
+
+                            <textarea name="admin_review"
+                                      form="desc-form-{{ $currentRecord->id }}"
+                                      rows="2"
+                                      maxlength="2000"
+                                      class="form-control form-control-sm mb-2"
+                                      placeholder="توضیح برای ماما (در صورت رد متن)">{{ $currentRecord->description_admin_review }}</textarea>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="action" value="approve"
+                                        form="desc-form-{{ $currentRecord->id }}"
+                                        class="btn btn-sm btn-success flex-fill">
+                                    <i class="bi bi-check2-circle ms-1"></i> تایید متن
+                                </button>
+                                <button type="submit" name="action" value="reject"
+                                        form="desc-form-{{ $currentRecord->id }}"
+                                        class="btn btn-sm btn-outline-danger flex-fill">
+                                    <i class="bi bi-x-circle ms-1"></i> رد متن
+                                </button>
+                            </div>
+                        @endif
+
                     </div>
                 </div>
             @endforeach
@@ -136,6 +217,20 @@
             </button>
         </div>
     </form>
+
+    {{-- فرم‌های مستقل بررسی متن هر حوزه (به دلیل عدم امکان فرم تودرتو) --}}
+    @foreach($fields as $field)
+        @php $descRecord = $existingTypes->get($field->value); @endphp
+        @if($descRecord)
+            <form id="desc-form-{{ $descRecord->id }}"
+                  action="{{ route('admin.mamas.fields.description', [$user, $descRecord]) }}"
+                  method="POST"
+                  class="d-none">
+                @csrf
+                @method('PUT')
+            </form>
+        @endif
+    @endforeach
 
 @endsection
 

@@ -71,7 +71,9 @@
             @forelse($comments as $comment)
                 <tr>
                     <td class="text-center fw-medium">
-                        {{ trim(($comment->user->first_name ?? '').' '.($comment->user->last_name ?? '')) ?: 'کاربر' }}
+
+                        <div class="fw-bold">  {{ trim(($comment->user->first_name ?? '').' '.($comment->user->last_name ?? '')) ?: 'کاربر' }}</div>
+                        <small class="text-muted d-block" dir="ltr">{{ $comment->user->mobile }}</small>
                     </td>
 
                     <td class="text-center">

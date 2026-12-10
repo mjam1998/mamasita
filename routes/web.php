@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Front\CourseController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Mama\ActivityDescriptionController as MamaActivityDescriptionController;
 use App\Http\Controllers\Mama\MamaInformationController;
 use App\Http\Controllers\Mama\PanelController as MamaPanelController;
 use App\Http\Controllers\Mama\ProfileController as MamaProfileController;
@@ -107,6 +108,8 @@ Route::prefix('/admin')->middleware(['auth', 'role:super-admin|manage-plan|manag
 
                     Route::get('/{user}/fields', [AdminUserController::class, 'mamaFields'])->name('admin.mamas.fields');
                     Route::put('/{user}/fields', [AdminUserController::class, 'updateMamaFields'])->name('admin.mamas.fields.update');
+                    Route::put('/{user}/fields/{mamaType}/description', [AdminUserController::class, 'updateTypeDescription'])
+                        ->name('admin.mamas.fields.description');
                 });
             });
 
@@ -293,6 +296,11 @@ Route::middleware(['auth', 'role:super-admin|mama'])
         Route::get('/profile', [MamaProfileController::class, 'edit'])->name('mama.profile.edit');
 
         Route::get('/index', [MamaPanelController::class, 'index'])->name('mama.index');
+
+        Route::get('/activity-descriptions', [MamaActivityDescriptionController::class, 'index'])
+            ->name('mama.activity-descriptions.index');
+        Route::put('/activity-descriptions/{mamaType}', [MamaActivityDescriptionController::class, 'update'])
+            ->name('mama.activity-descriptions.update');
 
         Route::get('/wallet', [MamaWalletController::class, 'index'])->name('mama.wallet.index');
         Route::get('/wallet/payments', [MamaWalletController::class, 'payments'])->name('mama.wallet.payments');
