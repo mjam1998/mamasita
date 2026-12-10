@@ -104,6 +104,11 @@
                                    target="_blank" rel="noopener" class="text-decoration-none">
                                     {{ $mamaTypeName }}
                                 </a>
+                            @elseif($comment->commentable->type === \App\Enums\MamaFiled::MonthlySubscription)
+                                <a href="{{ route('front.monthly-mamas.show', $comment->commentable) }}"
+                                   target="_blank" rel="noopener" class="text-decoration-none">
+                                    {{ $mamaTypeName }}
+                                </a>
                             @else
                                 <span>{{ $mamaTypeName }}</span>
                             @endif

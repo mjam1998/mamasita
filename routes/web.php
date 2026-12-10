@@ -25,6 +25,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Front\CourseController;
 use App\Http\Controllers\Front\DoulaMamaController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Front\MonthlyMamaController;
 use App\Http\Controllers\Front\OnlineVisitController;
 use App\Http\Controllers\Mama\ActivityDescriptionController as MamaActivityDescriptionController;
 use App\Http\Controllers\Mama\MamaInformationController;
@@ -86,6 +87,11 @@ Route::get('/doula-mamas', [DoulaMamaController::class, 'index'])->name('front.d
 Route::get('/doula-mamas/{mamaType}', [DoulaMamaController::class, 'show'])->name('front.doula-mamas.show');
 Route::post('/doula-mamas/{mamaType}/comments', [DoulaMamaController::class, 'storeComment'])
     ->middleware('auth')->name('front.doula-mamas.comments.store');
+
+Route::get('/monthly-subscriptions', [MonthlyMamaController::class, 'index'])->name('front.monthly-mamas.index');
+Route::get('/monthly-subscriptions/{mamaType}', [MonthlyMamaController::class, 'show'])->name('front.monthly-mamas.show');
+Route::post('/monthly-subscriptions/{mamaType}/comments', [MonthlyMamaController::class, 'storeComment'])
+    ->middleware('auth')->name('front.monthly-mamas.comments.store');
 
 Route::prefix('/locations')->group(function () {
     Route::get('/provinces', [LocationController::class, 'provinces'])->name('locations.provinces');

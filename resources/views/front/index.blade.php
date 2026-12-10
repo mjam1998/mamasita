@@ -182,7 +182,7 @@
                                 <li><i class="bi bi-check-circle-fill"></i> دسترسی به محتوای ویژه و نکات کاربردی</li>
                                 <li><i class="bi bi-check-circle-fill"></i> تخفیف در خدمات دیگر</li>
                             </ul>
-                            <a href="#" class="btn btn-primary-custom mt-3" >
+                            <a href="{{ route('front.monthly-mamas.index') }}" class="btn btn-primary-custom mt-3" >
                                 <i class="bi bi-arrow-left"></i> مشاهده جزئیات
                             </a>
                         </div>
