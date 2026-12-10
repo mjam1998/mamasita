@@ -268,24 +268,3 @@
 
 @endsection
 
-@push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const description = document.querySelector('.course-description');
-            if (!description) return;
-
-            // تصاویر محتوا را ریسپانسیو می‌کنیم بدون دست‌زدن به ابعاد اصلی
-            description.querySelectorAll('img').forEach(function (img) {
-                img.classList.add('img-fluid');
-            });
-
-            // جدول‌های محتوا را داخل wrapper اسکرول‌دار قرار می‌دهیم
-            description.querySelectorAll('table').forEach(function (table) {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'course-description-table';
-                table.parentNode.insertBefore(wrapper, table);
-                wrapper.appendChild(table);
-            });
-        });
-    </script>
-@endpush

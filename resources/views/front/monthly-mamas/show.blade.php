@@ -10,6 +10,10 @@
     $mamaDescription = $mamaType->publishedDescription();
     $firstPlan = $plans->first();
     $firstFinal = $firstPlan ? max(0, (int) $firstPlan->price - (int) $firstPlan->discount_amount) : null;
+    $plansWithDescription = $plans->filter(fn ($plan) => filled($plan->description));
+    $singleDescriptionPlan = $plansWithDescription->count() === 1 ? $plansWithDescription->first() : null;
+    $initialDescriptionPlan = $singleDescriptionPlan ?? $firstPlan;
+    $planDescriptions = $plans->mapWithKeys(fn ($plan) => [$plan->id => $plan->description ?? '']);
 @endphp
 
 @section('content')
@@ -60,6 +64,7 @@
                                             data-discount="{{ (int) $plan->discount_amount }}"
                                             data-final="{{ $planFinal }}"
                                             data-months="{{ (int) $plan->month_period }}"
+                                            data-name="{{ $plan->name }}"
                                         @selected($loop->first)>
                                         {{ $plan->name }}@if($plan->month_period) — {{ $plan->month_period }} ماهه @endif — {{ number_format($planFinal) }} تومان
                                     </option>
@@ -102,6 +107,13 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-12 col-lg-8">
+
+                    @include('front.partials.after-purchase-steps', ['steps' => [
+                    ['title' => 'باز شدن صفحه چت', 'text' => 'بعد از خرید، صفحه چت در پنل شما باز می‌شود.'],
+                    ['title' => 'تماس‌های هفتگی', 'text' => 'در طول دوره، تماس‌های هفتگی با ماما خواهید داشت.'],
+                    ['title' => 'ویدیوهای راهنمای هفتگی', 'text' => 'ویدیوهای راهنمای هفتگی برای شما در دسترس قرار می‌گیرد.'],
+                ]])
+
                     {{-- توضیحات ماما --}}
                     <div class="course-panel">
                         <h2 class="course-panel-title">
@@ -116,6 +128,22 @@
                             <p class="text-muted mb-0">توضیحی برای این ماما ثبت نشده است.</p>
                         @endif
                     </div>
+
+                    {{-- توضیحات پلن --}}
+                    @if($plansWithDescription->isNotEmpty())
+                        <div class="course-panel" id="plan-description-panel"
+                             @if(!filled($initialDescriptionPlan?->description)) style="display:none" @endif>
+                            <h2 class="course-panel-title">
+                                <i class="bi bi-card-text"></i> توضیحات پلن
+                                <span class="course-panel-count js-plan-description-name">{{ $initialDescriptionPlan?->name }}</span>
+                            </h2>
+
+                            <div class="course-description" id="plan-description-content">
+                                {!! $initialDescriptionPlan?->description ?? '' !!}
+                            </div>
+                        </div>
+                    @endif
+
 
                     {{-- نظرات --}}
                     <div class="course-panel" id="comments">
@@ -273,6 +301,9 @@
 
 @push('scripts')
     <script>
+        const monthlyPlanDescriptions = {{ \Illuminate\Support\Js::from($planDescriptions) }};
+        const singleDescriptionPlanId = {{ \Illuminate\Support\Js::from($singleDescriptionPlan?->id) }};
+
         document.addEventListener('DOMContentLoaded', function () {
             const planSelect = document.getElementById('monthly-plan-select');
 
@@ -318,8 +349,45 @@
                 });
             }
 
-            planSelect.addEventListener('change', updateMonthlyPrice);
+            function updatePlanDescription() {
+                const panel = document.getElementById('plan-description-panel');
+                const content = document.getElementById('plan-description-content');
+
+                if (!panel || !content) return;
+
+                // اگر فقط یک پلن توضیحات داشته باشد، همان ثابت می‌ماند.
+                if (singleDescriptionPlanId !== null) return;
+
+                const option = planSelect.options[planSelect.selectedIndex];
+                if (!option) return;
+
+                const html = monthlyPlanDescriptions[option.value] || '';
+                const nameEl = panel.querySelector('.js-plan-description-name');
+
+                if (html.trim() === '') {
+                    panel.style.display = 'none';
+                    return;
+                }
+
+                panel.style.display = '';
+                content.innerHTML = html;
+
+                if (nameEl) {
+                    nameEl.textContent = option.dataset.name || '';
+                }
+
+                if (window.enhanceRichContent) {
+                    window.enhanceRichContent(content);
+                }
+            }
+
+            planSelect.addEventListener('change', function () {
+                updateMonthlyPrice();
+                updatePlanDescription();
+            });
+
             updateMonthlyPrice();
+            updatePlanDescription();
         });
     </script>
 @endpush

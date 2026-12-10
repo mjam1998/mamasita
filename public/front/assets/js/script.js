@@ -60,5 +60,44 @@
     initSlider('midwivesTrack', 'midwivesPrev', 'midwivesNext');
     initSlider('blogTrack', 'blogPrev', 'blogNext');
   });
+
+  // ================================================
+  // Rich HTML content (plan/course descriptions)
+  // ================================================
+  function enhanceRichContent(root) {
+    const scope = root || document;
+    const descriptions = [];
+
+    if (scope.classList && scope.classList.contains('course-description')) {
+      descriptions.push(scope);
+    }
+
+    scope.querySelectorAll('.course-description').forEach((description) => {
+      descriptions.push(description);
+    });
+
+    descriptions.forEach((description) => {
+      description.querySelectorAll('img').forEach((img) => {
+        img.classList.add('img-fluid');
+      });
+
+      description.querySelectorAll('table').forEach((table) => {
+        if (table.parentElement && table.parentElement.classList.contains('course-description-table')) {
+          return;
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'course-description-table';
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      });
+    });
+  }
+
+  window.enhanceRichContent = enhanceRichContent;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    enhanceRichContent(document);
+  });
   
   

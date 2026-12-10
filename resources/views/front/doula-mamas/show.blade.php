@@ -80,6 +80,12 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-12 col-lg-8">
+                    @include('front.partials.after-purchase-steps', ['steps' => [
+                      ['title' => 'ثبت تاریخ زایمان', 'text' => ' تاریخ زایمان خود را مشخص می‌کنید.'],
+                      ['title' => 'حضور ماما', 'text' => 'ماما در تاریخ مشخص ‌شده به آدرس شما می‌آید.'],
+                      ['title' => 'همراهی در زایمان', 'text' => 'ماما در طول زایمان همراه و پشتیبان شماست.'],
+                  ]])
+
                     {{-- توضیحات ماما --}}
                     <div class="course-panel">
                         <h2 class="course-panel-title">
@@ -94,6 +100,21 @@
                             <p class="text-muted mb-0">توضیحی برای این ماما ثبت نشده است.</p>
                         @endif
                     </div>
+
+                    {{-- توضیحات پلن --}}
+                    @if($plan && filled($plan->description))
+                        <div class="course-panel">
+                            <h2 class="course-panel-title">
+                                <i class="bi bi-card-text"></i> توضیحات پلن
+                            </h2>
+
+                            <div class="course-description">
+                                {!! $plan->description !!}
+                            </div>
+                        </div>
+                    @endif
+
+
 
                     {{-- نظرات --}}
                     <div class="course-panel" id="comments">
