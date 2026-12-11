@@ -54,6 +54,10 @@ class SubscriptionController extends Controller
             abort(404);
         }
 
+        if ($type === 'monthly' && $record->status === SubscriptionStatus::PayWaiting) {
+            abort(404);
+        }
+
         return view('panel.mama.subscriptions.show', compact('record', 'type', 'title'));
     }
 

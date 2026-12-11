@@ -96,6 +96,14 @@
                                     </button>
                                 </form>
                             @endif
+                            @if($context === 'user' && $type === 'monthly' && $record->status === \App\Enums\SubscriptionStatus::PayWaiting)
+                                <form method="POST" action="{{ route('user.subscriptions.monthly.pay', $record->id) }}" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-credit-card ms-1"></i>پرداخت
+                                    </button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty

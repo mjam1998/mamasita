@@ -27,6 +27,7 @@ use App\Http\Controllers\Front\CourseController;
 use App\Http\Controllers\Front\DoulaCheckoutController;
 use App\Http\Controllers\Front\DoulaMamaController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Front\MonthlyCheckoutController;
 use App\Http\Controllers\Front\MonthlyMamaController;
 use App\Http\Controllers\Front\OnlineVisitCheckoutController;
 use App\Http\Controllers\Front\OnlineVisitController;
@@ -95,6 +96,12 @@ Route::middleware('auth')->group(function () {
         ->name('front.cart.online-visits.destroy');
     Route::post('/cart/checkout', [OnlineVisitCheckoutController::class, 'checkout'])
         ->name('front.cart.checkout');
+    Route::post('/cart/monthly/checkout', [MonthlyCheckoutController::class, 'checkoutFromCart'])
+        ->name('front.cart.monthly.checkout');
+    Route::post('/cart/monthly/{mamaType}', [CartController::class, 'addMonthly'])
+        ->name('front.cart.monthly.store');
+    Route::delete('/cart/monthly', [CartController::class, 'removeMonthly'])
+        ->name('front.cart.monthly.destroy');
     Route::get('/payments/online-visits/{onlineVisit}/success', [OnlineVisitCheckoutController::class, 'success'])
         ->name('front.online-visits.payment.success');
     Route::post('/doula-mamas/{mamaType}/checkout', [DoulaCheckoutController::class, 'checkout'])
@@ -116,6 +123,12 @@ Route::get('/monthly-subscriptions', [MonthlyMamaController::class, 'index'])->n
 Route::get('/monthly-subscriptions/{mamaType}', [MonthlyMamaController::class, 'show'])->name('front.monthly-mamas.show');
 Route::post('/monthly-subscriptions/{mamaType}/comments', [MonthlyMamaController::class, 'storeComment'])
     ->middleware('auth')->name('front.monthly-mamas.comments.store');
+Route::middleware('auth')->group(function () {
+    Route::post('/monthly-subscriptions/{mamaType}/checkout', [MonthlyCheckoutController::class, 'checkout'])
+        ->name('front.monthly-mamas.checkout');
+    Route::get('/payments/monthly/{monthlySubscription}/success', [MonthlyCheckoutController::class, 'success'])
+        ->name('front.monthly-mamas.payment.success');
+});
 
 Route::prefix('/locations')->group(function () {
     Route::get('/provinces', [LocationController::class, 'provinces'])->name('locations.provinces');
@@ -315,6 +328,7 @@ Route::middleware(['auth', 'role:super-admin|user'])
             Route::get('/doula', [UserSubscriptionController::class, 'doula'])->name('doula');
             Route::post('/doula/{doulaSubscription}/pay', [UserSubscriptionController::class, 'payDoula'])->name('doula.pay');
             Route::get('/monthly', [UserSubscriptionController::class, 'monthly'])->name('monthly');
+            Route::post('/monthly/{monthlySubscription}/pay', [UserSubscriptionController::class, 'payMonthly'])->name('monthly.pay');
             Route::get('/monthly/{subscription}/calls/{call}', [UserSubscriptionController::class, 'showCall'])->name('calls.show');
             Route::get('/monthly/{subscription}/weekly-videos/{weeklyVideo}', [UserSubscriptionController::class, 'showWeeklyVideo'])->name('weekly-videos.show');
             Route::post('/doula/{subscription}/status', [UserSubscriptionController::class, 'updateDoulaStatus'])->name('doula.status');

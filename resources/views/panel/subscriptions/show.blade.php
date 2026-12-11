@@ -23,6 +23,14 @@
                     </button>
                 </form>
             @endif
+            @if($type === 'monthly' && $record->status === \App\Enums\SubscriptionStatus::PayWaiting)
+                <form method="POST" action="{{ route('user.subscriptions.monthly.pay', $record->id) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-credit-card ms-1"></i>پرداخت و فعال‌سازی
+                    </button>
+                </form>
+            @endif
             <a href="{{ route($listRoute) }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-right ms-1"></i>بازگشت به فهرست</a>
         </div>
     </div>
@@ -40,6 +48,8 @@
             <div class="col-12 col-md-6"><div class="small text-muted">تاریخ ثبت</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->created_at)->format('Y/m/d H:i') }}</strong></div>
             @if($type === 'monthly')
                 <div class="col-12 col-md-6"><div class="small text-muted">مدت اشتراک</div><strong>{{ $record->month_period }} ماه</strong></div>
+                @if($record->starts_at)<div class="col-12 col-md-6"><div class="small text-muted">شروع اشتراک</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->starts_at)->format('Y/m/d') }}</strong></div>@endif
+                @if($record->ends_at)<div class="col-12 col-md-6"><div class="small text-muted">پایان اشتراک</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->ends_at)->format('Y/m/d') }}</strong></div>@endif
             @endif
             @if($type === 'doula')
                 <div class="col-12 col-md-6"><div class="small text-muted">محدوده</div><strong>{{ $record->province?->name ?? '—' }}، {{ $record->city?->name ?? '—' }}</strong></div>
@@ -111,11 +121,24 @@
                 <thead><tr><th class="text-center">عنوان ویدیو</th><th class="text-center">تاریخ انتشار</th><th class="text-center">وضعیت مشاهده</th><th class="text-center">جزئیات</th></tr></thead>
                 <tbody>
                 @forelse($record->WeeklyVideos as $weeklyVideo)
+                    @php($isPublished = $weeklyVideo->show_date && $weeklyVideo->show_date->lte(now()))
                     <tr>
-                        <td class="text-center">{{ $weeklyVideo->video?->title ?? 'ویدیو در دسترس نیست' }}</td>
+                        <td class="text-center">{{ $isPublished ? ($weeklyVideo->video?->title ?? 'ویدیو در دسترس نیست') : 'در انتظار انتشار' }}</td>
                         <td class="text-center">{{ $weeklyVideo->show_date ? \Morilog\Jalali\Jalalian::fromDateTime($weeklyVideo->show_date)->format('Y/m/d') : '—' }}</td>
-                        <td class="text-center"><span class="badge {{ $weeklyVideo->is_seen ? 'bg-success' : 'bg-light text-dark border' }}">{{ $weeklyVideo->is_seen ? 'مشاهده شده' : 'مشاهده نشده' }}</span></td>
-                        <td class="text-center"><a class="btn btn-sm btn-action text-decoration-none" href="{{ route('user.subscriptions.weekly-videos.show', [$record->id, $weeklyVideo->id]) }}"><i class="bi bi-eye ms-1"></i>مشاهده</a></td>
+                        <td class="text-center">
+                            @if(! $isPublished)
+                                <span class="badge bg-light text-dark border">در انتظار انتشار</span>
+                            @else
+                                <span class="badge {{ $weeklyVideo->is_seen ? 'bg-success' : 'bg-light text-dark border' }}">{{ $weeklyVideo->is_seen ? 'مشاهده شده' : 'مشاهده نشده' }}</span>
+                            @endif
+                        </td>
+                        <td class="text-center">
+                            @if($isPublished)
+                                <a class="btn btn-sm btn-action text-decoration-none" href="{{ route('user.subscriptions.weekly-videos.show', [$record->id, $weeklyVideo->id]) }}"><i class="bi bi-eye ms-1"></i>مشاهده</a>
+                            @else
+                                <span class="text-muted small">—</span>
+                            @endif
+                        </td>
                     </tr>
                 @empty <tr><td colspan="4" class="text-center py-3 text-muted">ویدیویی برای این اشتراک ثبت نشده است.</td></tr> @endforelse
                 </tbody>

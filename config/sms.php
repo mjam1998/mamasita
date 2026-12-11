@@ -16,5 +16,9 @@ return [
         'doula_purchase' => env('SMS_TEMPLATE_DOULA_PURCHASE'),
         'doula_mama' => env('SMS_TEMPLATE_DOULA_MAMA'),
         'doula_admin' => env('SMS_TEMPLATE_DOULA_ADMIN'),
+        'monthly_purchase' => env('SMS_TEMPLATE_MONTHLY_PURCHASE'),
+        'monthly_mama' => env('SMS_TEMPLATE_MONTHLY_MAMA'),
+        'monthly_admin' => env('SMS_TEMPLATE_MONTHLY_ADMIN'),
+        'monthly_call_reminder' => env('SMS_TEMPLATE_MONTHLY_CALL_REMINDER'),
     ],
 ];

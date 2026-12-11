@@ -10,6 +10,7 @@ use App\Enums\TransactionDirection;
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Models\DoulaSubscription;
+use App\Models\MonthlySubscription;
 use App\Models\OnlineVisit;
 use App\Models\PlatformRevenue;
 use App\Models\Ticket;
@@ -18,6 +19,8 @@ use App\Models\User;
 use App\Models\UserPay;
 use App\Models\Wallet;
 use App\Services\DoulaFundsService;
+use App\Services\MonthlyFundsService;
+use App\Services\MonthlySubscriptionService;
 use App\Services\Payment\ZibalPaymentService;
 use App\Services\SmsService;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +37,8 @@ class ZibalCallbackController extends Controller
         ZibalPaymentService $zibal,
         SmsService $sms,
         DoulaFundsService $doulaFunds,
+        MonthlyFundsService $monthlyFunds,
+        MonthlySubscriptionService $monthlyService,
     ) {
         $trackId = trim((string) $request->query('trackId', ''));
 
@@ -52,7 +57,9 @@ class ZibalCallbackController extends Controller
         /** @var Model|null $referenceable */
         $referenceable = $userPay->referenceable;
 
-        if (! $referenceable instanceof OnlineVisit && ! $referenceable instanceof DoulaSubscription) {
+        if (! $referenceable instanceof OnlineVisit
+            && ! $referenceable instanceof DoulaSubscription
+            && ! $referenceable instanceof MonthlySubscription) {
             Log::warning('Zibal callback: unsupported reference type', ['trackId' => $trackId]);
 
             return redirect()->route('home')->with('error', 'نوع تراکنش پشتیبانی نمی‌شود.');
@@ -86,6 +93,7 @@ class ZibalCallbackController extends Controller
             $didProcess = match (true) {
                 $referenceable instanceof OnlineVisit => $this->processOnlineVisit($userPay, $verify),
                 $referenceable instanceof DoulaSubscription => $this->processDoula($userPay, $verify, $doulaFunds),
+                $referenceable instanceof MonthlySubscription => $this->processMonthly($userPay, $verify, $monthlyFunds, $monthlyService),
             };
         } catch (\Throwable $exception) {
             report($exception);
@@ -101,6 +109,7 @@ class ZibalCallbackController extends Controller
             match (true) {
                 $referenceable instanceof OnlineVisit => $this->notifyOnlineVisit($referenceable->load(['user', 'mama']), $sms),
                 $referenceable instanceof DoulaSubscription => $this->notifyDoula($referenceable->load(['user', 'mama']), $sms),
+                $referenceable instanceof MonthlySubscription => $this->notifyMonthly($referenceable->load(['user', 'mama']), $sms),
             };
         }
 
@@ -189,6 +198,91 @@ class ZibalCallbackController extends Controller
 
             return true;
         });
+    }
+
+    private function processMonthly(
+        UserPay $userPay,
+        array $verify,
+        MonthlyFundsService $monthlyFunds,
+        MonthlySubscriptionService $monthlyService,
+    ): bool {
+        return DB::transaction(function () use ($userPay, $verify, $monthlyFunds, $monthlyService) {
+            $lockedPay = UserPay::query()->whereKey($userPay->id)->lockForUpdate()->first();
+
+            if (! $lockedPay || $lockedPay->is_paid) {
+                return false;
+            }
+
+            $subscription = MonthlySubscription::query()
+                ->whereKey($lockedPay->referenceable_id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $subscription) {
+                throw new \RuntimeException('Monthly subscription not found for user pay '.$lockedPay->id);
+            }
+
+            $this->markPayAsPaid($lockedPay, $verify);
+
+            if ($subscription->status === SubscriptionStatus::Active) {
+                return false;
+            }
+
+            $subscription->update(['status' => SubscriptionStatus::Active]);
+
+            $monthlyService->activate($subscription);
+
+            // سهم ماما در موجودی بلوکه قرار می‌گیرد و با تایید هر تماس آزاد می‌شود.
+            $monthlyFunds->blockForSubscription($subscription);
+
+            if ((int) $subscription->site_share > 0) {
+                PlatformRevenue::create([
+                    'amount' => (int) $subscription->site_share,
+                    'direction' => PlatformRevenueDirection::Credit,
+                    'type' => PlatformRevenueType::MonthlySubscription,
+                    'description' => 'سهم سایت از اشتراک ماهانه با کد پیگیری '.$subscription->track_number,
+                    'referenceable_type' => MonthlySubscription::class,
+                    'referenceable_id' => $subscription->id,
+                ]);
+            }
+
+            return true;
+        });
+    }
+
+    private function notifyMonthly(MonthlySubscription $subscription, SmsService $sms): void
+    {
+        $buyer = $subscription->user;
+        $mama = $subscription->mama;
+
+        if ($buyer?->mobile) {
+            $sms->sendTemplate($buyer->mobile, config('sms.templates.monthly_purchase'), [
+                'NAME' => trim(($buyer->first_name ?? '').' '.($buyer->last_name ?? '')) ?: 'کاربر',
+                'TRACK' => $subscription->track_number,
+                'AMOUNT' => number_format((int) $subscription->pay_amount),
+            ]);
+        }
+
+        if ($mama?->mobile) {
+            $sms->sendTemplate($mama->mobile, config('sms.templates.monthly_mama'), [
+                'NAME' => trim(($mama->first_name ?? '').' '.($mama->last_name ?? '')) ?: 'ماما',
+                'TRACK' => $subscription->track_number,
+                'AMOUNT' => number_format((int) $subscription->mama_share),
+            ]);
+        }
+
+        $admins = User::query()
+            ->whereHas('roles', fn ($query) => $query->whereIn('name', ['super-admin', 'manage-monthly-subscription']))
+            ->whereNotNull('mobile')
+            ->get(['id', 'first_name', 'last_name', 'mobile']);
+
+        foreach ($admins as $admin) {
+            $sms->sendTemplate($admin->mobile, config('sms.templates.monthly_admin'), [
+                'NAME' => trim(($admin->first_name ?? '').' '.($admin->last_name ?? '')) ?: 'مدیر',
+                'TRACK' => $subscription->track_number,
+                'AMOUNT' => number_format((int) $subscription->pay_amount),
+            ]);
+        }
     }
 
     private function markPayAsPaid(UserPay $userPay, array $verify): void
@@ -325,6 +419,7 @@ class ZibalCallbackController extends Controller
             return match (true) {
                 $referenceable instanceof OnlineVisit => redirect()->route('front.online-visits.payment.success', $referenceable),
                 $referenceable instanceof DoulaSubscription => redirect()->route('front.doula-mamas.payment.success', $referenceable),
+                $referenceable instanceof MonthlySubscription => redirect()->route('front.monthly-mamas.payment.success', $referenceable),
             };
         }
 

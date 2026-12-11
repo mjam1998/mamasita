@@ -22,10 +22,14 @@ class MonthlySubscription extends Model
         'mama_share',
         'site_share',
         'month_period',
+        'starts_at',
+        'ends_at',
     ];
 
     protected $casts = [
         'status' => SubscriptionStatus::class,
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
     ];
 
     public function user()

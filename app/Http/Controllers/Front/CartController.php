@@ -13,11 +13,9 @@ class CartController extends Controller
 {
     public function index()
     {
-        $mamaType = $this->cartMamaType();
-        $plan = $this->onlineVisitPlan();
-        $finalPrice = $plan ? max(0, (int) $plan->price - (int) $plan->discount_amount) : null;
+        $item = $this->onlineVisitItem() ?? $this->monthlyItem();
 
-        return view('front.cart.index', compact('mamaType', 'plan', 'finalPrice'));
+        return view('front.cart.index', compact('item'));
     }
 
     public function addOnlineVisit(Request $request, MamaType $mamaType)
@@ -29,6 +27,7 @@ class CartController extends Controller
             404
         );
 
+        $request->session()->forget('cart.monthly');
         $request->session()->put('cart.online_visit', $mamaType->id);
 
         return redirect()
@@ -43,6 +42,136 @@ class CartController extends Controller
         return redirect()
             ->route('front.cart.index')
             ->with('success', 'سبد خرید خالی شد.');
+    }
+
+    public function addMonthly(Request $request, MamaType $mamaType)
+    {
+        abort_unless(
+            $mamaType->type === MamaFiled::MonthlySubscription
+                && $mamaType->status === Status::Active
+                && $mamaType->user?->hasRole('mama'),
+            404
+        );
+
+        $validated = $request->validate([
+            'plan_id' => ['required', 'integer'],
+        ], [
+            'plan_id.required' => 'پلن اشتراک را انتخاب کنید.',
+        ]);
+
+        $plan = Plan::query()
+            ->where('type', MamaFiled::MonthlySubscription)
+            ->where('is_active', true)
+            ->find($validated['plan_id']);
+
+        if (! $plan) {
+            return back()->with('error', 'پلن انتخاب‌شده معتبر نیست.');
+        }
+
+        $request->session()->forget('cart.online_visit');
+        $request->session()->put('cart.monthly', [
+            'mama_type_id' => $mamaType->id,
+            'plan_id' => $plan->id,
+        ]);
+
+        return redirect()
+            ->route('front.cart.index')
+            ->with('success', 'اشتراک ماهانه به سبد خرید اضافه شد.');
+    }
+
+    public function removeMonthly(Request $request)
+    {
+        $request->session()->forget('cart.monthly');
+
+        return redirect()
+            ->route('front.cart.index')
+            ->with('success', 'سبد خرید خالی شد.');
+    }
+
+    private function onlineVisitItem(): ?array
+    {
+        $mamaType = $this->cartMamaType();
+
+        if (! $mamaType) {
+            return null;
+        }
+
+        $plan = $this->onlineVisitPlan();
+        $base = $plan ? (int) $plan->price : null;
+        $discount = $plan ? (int) $plan->discount_amount : 0;
+
+        return [
+            'title' => 'ویزیت آنلاین با '.$this->mamaName($mamaType),
+            'subtitle' => 'مشاوره آنلاین و پاسخ به سوالات بارداری',
+            'image' => $this->mamaAvatar($mamaType),
+            'base' => $base,
+            'discount' => $discount,
+            'final' => $base !== null ? max(0, $base - $discount) : null,
+            'payable' => $base !== null && $base > 0,
+            'removeRoute' => route('front.cart.online-visits.destroy'),
+            'checkoutRoute' => route('front.cart.checkout'),
+            'backRoute' => route('front.online-visits.index'),
+            'backLabel' => 'مشاهده ماماهای ویزیت آنلاین',
+        ];
+    }
+
+    private function monthlyItem(): ?array
+    {
+        $cart = session('cart.monthly');
+
+        if (! is_array($cart) || empty($cart['mama_type_id'])) {
+            return null;
+        }
+
+        $mamaType = MamaType::query()
+            ->with('user.mamaInformation')
+            ->find($cart['mama_type_id']);
+
+        if (! $mamaType || $mamaType->type !== MamaFiled::MonthlySubscription || $mamaType->status !== Status::Active) {
+            session()->forget('cart.monthly');
+
+            return null;
+        }
+
+        $plan = Plan::query()
+            ->where('type', MamaFiled::MonthlySubscription)
+            ->where('is_active', true)
+            ->find($cart['plan_id'] ?? null);
+
+        if (! $plan) {
+            session()->forget('cart.monthly');
+
+            return null;
+        }
+
+        $base = (int) $plan->price;
+        $discount = (int) $plan->discount_amount;
+
+        return [
+            'title' => 'اشتراک ماهانه با '.$this->mamaName($mamaType),
+            'subtitle' => $plan->name.($plan->month_period ? ' — '.$plan->month_period.' ماهه' : ''),
+            'image' => $this->mamaAvatar($mamaType),
+            'base' => $base,
+            'discount' => $discount,
+            'final' => max(0, $base - $discount),
+            'payable' => $base > 0,
+            'removeRoute' => route('front.cart.monthly.destroy'),
+            'checkoutRoute' => route('front.cart.monthly.checkout'),
+            'backRoute' => route('front.monthly-mamas.index'),
+            'backLabel' => 'مشاهده ماماهای اشتراک ماهانه',
+        ];
+    }
+
+    private function mamaName(MamaType $mamaType): string
+    {
+        return trim(($mamaType->user?->first_name ?? '').' '.($mamaType->user?->last_name ?? '')) ?: 'ماما';
+    }
+
+    private function mamaAvatar(MamaType $mamaType): string
+    {
+        $image = $mamaType->user?->mamaInformation?->image;
+
+        return $image ? asset('mamas/images/'.$image) : asset('front/assets/img/mom.png');
     }
 
     private function cartMamaType(): ?MamaType

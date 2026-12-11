@@ -93,10 +93,19 @@
                         @endif
                     </p>
 
-                    {{-- دکمه خرید: فعلا فقط نمایشی است تا فرایند پرداخت در ادامه پیاده‌سازی شود. --}}
-                    <button type="button" class="btn-buy-course">
-                        <i class="bi bi-cart-plus"></i> خرید اشتراک ماهانه
-                    </button>
+                    @auth
+                        <form method="POST" action="{{ route('front.cart.monthly.store', $mamaType) }}" class="js-monthly-checkout-form">
+                            @csrf
+                            <input type="hidden" name="plan_id" value="{{ $firstPlan?->id }}">
+                            <button type="submit" class="btn-buy-course" @disabled(! $firstPlan)>
+                                <i class="bi bi-cart-plus"></i> افزودن به سبد خرید
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="btn-buy-course">
+                            <i class="bi bi-box-arrow-in-left"></i> ورود و خرید اشتراک ماهانه
+                        </a>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -282,9 +291,19 @@
                             @endif
                         </p>
 
-                        <button type="button" class="btn-buy-course">
-                            <i class="bi bi-cart-plus"></i> خرید اشتراک ماهانه
-                        </button>
+                        @auth
+                            <form method="POST" action="{{ route('front.cart.monthly.store', $mamaType) }}" class="js-monthly-checkout-form">
+                                @csrf
+                                <input type="hidden" name="plan_id" value="{{ $firstPlan?->id }}">
+                                <button type="submit" class="btn-buy-course" @disabled(! $firstPlan)>
+                                    <i class="bi bi-cart-plus"></i> افزودن به سبد خرید
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}" class="btn-buy-course">
+                                <i class="bi bi-box-arrow-in-left"></i> ورود و خرید اشتراک ماهانه
+                            </a>
+                        @endauth
 
                         <ul class="course-panel-list">
                             <li><i class="bi bi-check-circle-fill"></i> پشتیبانی و همراهی مستمر ماما</li>
@@ -384,10 +403,20 @@
             planSelect.addEventListener('change', function () {
                 updateMonthlyPrice();
                 updatePlanDescription();
+                syncCheckoutPlan();
             });
+
+            function syncCheckoutPlan() {
+                const option = planSelect.options[planSelect.selectedIndex];
+                const planId = option ? option.value : '';
+                document.querySelectorAll('.js-monthly-checkout-form input[name="plan_id"]').forEach(function (input) {
+                    input.value = planId;
+                });
+            }
 
             updateMonthlyPrice();
             updatePlanDescription();
+            syncCheckoutPlan();
         });
     </script>
 @endpush

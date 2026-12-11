@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\VideoType;
 use App\Http\Controllers\Controller;
 use App\Models\Video;
+use App\Services\WeeklyVideoService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -57,7 +59,9 @@ class AdminVideoController extends Controller
             $validated['is_active'] = $request->boolean('is_active');
             $validated['file_path'] = $this->storeVideo($request, (int) $validated['type']);
 
-            Video::create($validated);
+            $video = Video::create($validated);
+
+            $this->assignToWeeklyVideos($video);
 
             return redirect()->route('admin.videos.index')
                 ->with('success', 'ویدیو با موفقیت ثبت شد.');
@@ -118,6 +122,8 @@ class AdminVideoController extends Controller
 
             $video->update($validated);
 
+            $this->assignToWeeklyVideos($video);
+
             return redirect()->route('admin.videos.index')
                 ->with('success', 'ویدیو با موفقیت ویرایش شد.');
 
@@ -145,6 +151,24 @@ class AdminVideoController extends Controller
         }
 
         return $fileName;
+    }
+
+    /**
+     * پس از آپلود ویدیوی اشتراک، همان ویدیو به ویدیوهای هفتگی این هفته (تا شنبه آینده) اختصاص می‌یابد.
+     */
+    private function assignToWeeklyVideos(Video $video): void
+    {
+        if ($video->type !== VideoType::Subscription) {
+            return;
+        }
+
+        $saturday = now()->copy()->startOfDay();
+
+        while ((int) $saturday->dayOfWeek !== Carbon::SATURDAY) {
+            $saturday = $saturday->addDay();
+        }
+
+        app(WeeklyVideoService::class)->assignLatestToDue($saturday->endOfDay());
     }
 
     private function deleteOldVideo(Video $video): void

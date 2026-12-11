@@ -17,6 +17,7 @@ class Call extends Model
         'called_at',
         'start_at',
         'expire_at',
+        'mama_reminded_at',
     ];
 
     protected $casts = [
@@ -25,6 +26,7 @@ class Call extends Model
         'start_at' => 'datetime',
         'expire_at' => 'datetime',
         'called_at' => 'datetime',
+        'mama_reminded_at' => 'datetime',
     ];
 
     public function monthlySubscription()

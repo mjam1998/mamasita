@@ -81,7 +81,7 @@
                 <a href="{{route('login')}}" class="nav-icon"><i class="bi bi-person"></i></a>
                 <a href="{{ route('front.cart.index') }}" class="nav-icon position-relative">
                     <i class="bi bi-bag"></i>
-                    <span class="cart-badge">{{ session('cart.online_visit') ? 1 : 0 }}</span>
+                    <span class="cart-badge">{{ session('cart.online_visit') || session('cart.monthly') ? 1 : 0 }}</span>
                 </a>
             </div>
         </div>

@@ -14,7 +14,9 @@ use App\Models\MonthlySubscription;
 use App\Models\OnlineVisit;
 use App\Models\WeeklyVideo;
 use App\Services\DoulaFundsService;
+use App\Services\MonthlyFundsService;
 use App\Services\Payment\DoulaPaymentService;
+use App\Services\Payment\MonthlySubscriptionPaymentService;
 use App\Services\Payment\OnlineVisitPaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +25,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserSubscriptionController extends Controller
 {
-    public function saveCallFeedback(Request $request, Call $call)
+    public function saveCallFeedback(Request $request, Call $call, MonthlyFundsService $funds)
     {
         abort_unless($call->monthlySubscription()->where('user_id', auth()->user()->id)->exists(), 404);
 
@@ -35,8 +37,22 @@ class UserSubscriptionController extends Controller
 
         if (isset($data['status'])) {
             abort_unless($call->status === CallStatus::MomWaiting, 422, 'وضعیت این تماس قابل تغییر نیست.');
-            $call->status = CallStatus::from((int) $data['status']);
-            $call->save();
+            $newStatus = CallStatus::from((int) $data['status']);
+
+            DB::transaction(function () use ($call, $newStatus, $funds) {
+                $locked = Call::query()->whereKey($call->id)->lockForUpdate()->firstOrFail();
+
+                if ($locked->status !== CallStatus::MomWaiting) {
+                    throw new \RuntimeException('وضعیت این تماس قابل تغییر نیست.');
+                }
+
+                if ($newStatus === CallStatus::Approved) {
+                    $funds->releaseCall($locked);
+                }
+
+                $locked->status = $newStatus;
+                $locked->save();
+            });
 
             return back()->with('success', 'وضعیت تماس ثبت شد.');
         }
@@ -71,6 +87,8 @@ class UserSubscriptionController extends Controller
     public function streamWeeklyVideo(Request $request, WeeklyVideo $weeklyVideo): StreamedResponse
     {
         abort_unless($weeklyVideo->monthlySubscription()->where('user_id', auth()->user()->id)->exists(), 404);
+        abort_unless($weeklyVideo->show_date && $weeklyVideo->show_date->lte(now()), 403, 'این ویدیو هنوز منتشر نشده است.');
+        abort_unless($weeklyVideo->video_id, 404);
         $weeklyVideo->load('video');
         abort_unless($weeklyVideo->video && $weeklyVideo->video->type === VideoType::Subscription, 404);
         $path = 'videos/subscriptions/'.$weeklyVideo->video->file_path;
@@ -100,6 +118,7 @@ class UserSubscriptionController extends Controller
     {
         $monthly = MonthlySubscription::query()->where('user_id', auth()->user()->id)->findOrFail($subscription);
         abort_unless($weeklyVideo->monthly_subscription_id === $monthly->id, 404);
+        abort_unless($weeklyVideo->show_date && $weeklyVideo->show_date->lte(now()), 403, 'این ویدیو هنوز منتشر نشده است.');
         $weeklyVideo->load('video');
 
         $weeklyVideo->update([
@@ -208,6 +227,32 @@ class UserSubscriptionController extends Controller
     public function monthly()
     {
         return view('panel.subscriptions.index', ['type' => 'monthly']);
+    }
+
+    public function payMonthly(Request $request, MonthlySubscription $monthlySubscription, MonthlySubscriptionPaymentService $payment)
+    {
+        abort_unless(
+            $request->user()->hasRole('super-admin')
+                || (int) $monthlySubscription->user_id === (int) $request->user()->id,
+            404
+        );
+
+        abort_unless(
+            $monthlySubscription->status === SubscriptionStatus::PayWaiting,
+            422,
+            'این سفارش در انتظار پرداخت نیست.'
+        );
+
+        $owner = $monthlySubscription->user;
+        abort_unless($owner, 404);
+
+        $result = $payment->start($monthlySubscription, $owner);
+
+        if (! $result['ok']) {
+            return back()->with('error', $result['message']);
+        }
+
+        return redirect()->away($result['url']);
     }
 
     public function show(Request $request, string $type, int $subscription)
