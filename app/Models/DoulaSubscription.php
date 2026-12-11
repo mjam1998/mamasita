@@ -31,6 +31,10 @@ class DoulaSubscription extends Model
 
     protected $casts = [
         'status' => DoulaSubscriptionStatus::class,
+        'doula_date' => 'datetime',
+        'mama_confirmed_at' => 'datetime',
+        'mom_confirmed_at' => 'datetime',
+        'funds_released_at' => 'datetime',
     ];
 
     public function user()

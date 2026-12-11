@@ -13,8 +13,11 @@ use App\Models\DoulaSubscription;
 use App\Models\MonthlySubscription;
 use App\Models\OnlineVisit;
 use App\Models\WeeklyVideo;
+use App\Services\DoulaFundsService;
+use App\Services\Payment\DoulaPaymentService;
 use App\Services\Payment\OnlineVisitPaymentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -106,13 +109,36 @@ class UserSubscriptionController extends Controller
         return view('panel.subscriptions.weekly-video', compact('monthly', 'weeklyVideo'));
     }
 
-    public function updateDoulaStatus(Request $request, int $subscription)
+    public function updateDoulaStatus(Request $request, int $subscription, DoulaFundsService $funds)
     {
         $doula = DoulaSubscription::query()->where('user_id', auth()->user()->id)->findOrFail($subscription);
         abort_unless($doula->status === DoulaSubscriptionStatus::MomWaiting, 403, 'وضعیت این اشتراک قابل تغییر نیست.');
         $data = $request->validate(['status' => ['required', 'integer', 'in:3,4']]);
-        $doula->status = DoulaSubscriptionStatus::from((int) $data['status']);
-        $doula->save();
+
+        $newStatus = DoulaSubscriptionStatus::from((int) $data['status']);
+
+        try {
+            DB::transaction(function () use ($doula, $newStatus, $funds) {
+                $locked = DoulaSubscription::query()->whereKey($doula->id)->lockForUpdate()->firstOrFail();
+
+                if ($locked->status !== DoulaSubscriptionStatus::MomWaiting) {
+                    throw new \RuntimeException('وضعیت این اشتراک قابل تغییر نیست.');
+                }
+
+                if ($newStatus === DoulaSubscriptionStatus::Completed) {
+                    $funds->releaseToMama($locked);
+                    $locked->funds_released_at = now();
+                }
+
+                $locked->mom_confirmed_at = now();
+                $locked->status = $newStatus;
+                $locked->save();
+            });
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return back()->withErrors(['status' => $exception->getMessage()]);
+        }
 
         return back()->with('success', 'وضعیت اشتراک ماما همراه ثبت شد.');
     }
@@ -151,6 +177,32 @@ class UserSubscriptionController extends Controller
     public function doula()
     {
         return view('panel.subscriptions.index', ['type' => 'doula']);
+    }
+
+    public function payDoula(Request $request, DoulaSubscription $doulaSubscription, DoulaPaymentService $payment)
+    {
+        abort_unless(
+            $request->user()->hasRole('super-admin')
+                || (int) $doulaSubscription->user_id === (int) $request->user()->id,
+            404
+        );
+
+        abort_unless(
+            $doulaSubscription->status === DoulaSubscriptionStatus::PayWaiting,
+            422,
+            'این سفارش در انتظار پرداخت نیست.'
+        );
+
+        $owner = $doulaSubscription->user;
+        abort_unless($owner, 404);
+
+        $result = $payment->start($doulaSubscription, $owner);
+
+        if (! $result['ok']) {
+            return back()->with('error', $result['message']);
+        }
+
+        return redirect()->away($result['url']);
     }
 
     public function monthly()

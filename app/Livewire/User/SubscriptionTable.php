@@ -88,6 +88,11 @@ class SubscriptionTable extends Component
             $query->where('status', '!=', SubscriptionStatus::PayWaiting->value);
         }
 
+        // ماما نباید اشتراک‌های ماما همراه در انتظار پرداخت را ببیند.
+        if ($this->context === 'mama' && $this->type === 'doula') {
+            $query->where('status', '!=', DoulaSubscriptionStatus::PayWaiting->value);
+        }
+
         $query->when($this->search !== '', fn ($q) => $q->where('track_number', 'like', "%{$this->search}%"))
             ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
             ->when($this->date !== '', fn ($q) => $q->whereDate('created_at', $this->date));

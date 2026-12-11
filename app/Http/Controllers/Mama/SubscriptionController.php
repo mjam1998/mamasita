@@ -50,6 +50,10 @@ class SubscriptionController extends Controller
             abort(404);
         }
 
+        if ($type === 'doula' && $record->status === DoulaSubscriptionStatus::PayWaiting) {
+            abort(404);
+        }
+
         return view('panel.mama.subscriptions.show', compact('record', 'type', 'title'));
     }
 
@@ -58,7 +62,20 @@ class SubscriptionController extends Controller
         $doula = DoulaSubscription::query()->where('mama_id', $request->user()->id)->findOrFail($subscription);
         abort_unless($doula->status === DoulaSubscriptionStatus::MamaWaiting, 403, 'وضعیت این اشتراک قابل تغییر نیست.');
         $data = $request->validate(['status' => ['required', 'integer', 'in:2,5']]);
-        $doula->status = DoulaSubscriptionStatus::from((int) $data['status']);
+
+        $newStatus = DoulaSubscriptionStatus::from((int) $data['status']);
+
+        if ($newStatus === DoulaSubscriptionStatus::MomWaiting) {
+            if ($doula->doula_date && now()->lt($doula->doula_date)) {
+                return back()->withErrors([
+                    'status' => 'تایید انجام زایمان فقط بعد از تاریخ زایمان امکان‌پذیر است.',
+                ]);
+            }
+
+            $doula->mama_confirmed_at = now();
+        }
+
+        $doula->status = $newStatus;
         $doula->save();
 
         return back()->with('success', 'وضعیت اشتراک ماما همراه ثبت شد.');

@@ -23,18 +23,25 @@
             @endif
             @if($type === 'doula')
                 <div class="col-12 col-md-6"><div class="small text-muted">محدوده</div><strong>{{ $record->province?->name ?? '—' }}، {{ $record->city?->name ?? '—' }}</strong></div>
+                @if($record->doula_date)<div class="col-12 col-md-6"><div class="small text-muted">تاریخ مورد نظر زایمان</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->doula_date)->format('Y/m/d') }}</strong></div>@endif
                 @if($record->address)<div class="col-12"><div class="small text-muted">نشانی</div><strong>{{ $record->address }}</strong></div>@endif
                 @if($record->user_description)<div class="col-12"><div class="small text-muted">توضیحات کاربر</div><p class="mb-0">{{ $record->user_description }}</p></div>@endif
+                @if($record->mama_confirmed_at)<div class="col-12 col-md-6"><div class="small text-muted">تأیید شما</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->mama_confirmed_at)->format('Y/m/d H:i') }}</strong></div>@endif
                 @if($record->ticket)
                     <div class="col-12"><div class="small text-muted">تیکت مرتبط</div><a href="{{ route('mama.tickets.show', $record->ticket) }}">{{ $record->ticket->title }} ({{ $record->ticket->track_number }})</a></div>
                 @endif
                 @if($record->status === \App\Enums\DoulaSubscriptionStatus::MamaWaiting)
+                    @php($canConfirm = ! $record->doula_date || now()->gte($record->doula_date))
                     <div class="col-12">
-                        <div class="alert alert-info mb-2">برای ادامه، درخواست ماما همراه را تأیید یا رد کنید.</div>
+                        @if($canConfirm)
+                            <div class="alert alert-info mb-2">ایا زایمان انجام شده است؟</div>
+                        @else
+                            <div class="alert alert-warning mb-2">تأیید انجام زایمان فقط بعد از تاریخ زایمان ({{ \Morilog\Jalali\Jalalian::fromDateTime($record->doula_date)->format('Y/m/d') }}) امکان‌پذیر است.</div>
+                        @endif
                         <form method="POST" action="{{ route('mama.subscriptions.doula.status', $record->id) }}" class="d-flex flex-wrap gap-2">
                             @csrf
-                            <button class="btn btn-success" name="status" value="{{ \App\Enums\DoulaSubscriptionStatus::MomWaiting->value }}">تأیید درخواست</button>
-                            <button class="btn btn-outline-danger" name="status" value="{{ \App\Enums\DoulaSubscriptionStatus::Canceled->value }}">رد درخواست</button>
+                            <button class="btn btn-success" name="status" value="{{ \App\Enums\DoulaSubscriptionStatus::MomWaiting->value }}" @disabled(! $canConfirm)>تأیید </button>
+                            <button class="btn btn-outline-danger" name="status" value="{{ \App\Enums\DoulaSubscriptionStatus::Canceled->value }}">رد </button>
                         </form>
                     </div>
                 @endif

@@ -66,10 +66,15 @@
                         @endif
                     </div>
 
-                    {{-- دکمه خرید: فعلا فقط نمایشی است تا فرایند پرداخت در ادامه پیاده‌سازی شود. --}}
-                    <button type="button" class="btn-buy-course">
-                        <i class="bi bi-cart-plus"></i> خرید ماما همراه زایمان
-                    </button>
+                    @if($price['base'] > 0)
+                        <button type="button" class="btn-buy-course" data-bs-toggle="modal" data-bs-target="#doulaCheckoutModal">
+                            <i class="bi bi-cart-plus"></i> خرید ماما همراه زایمان
+                        </button>
+                    @else
+                        <button type="button" class="btn-buy-course" disabled>
+                            قیمت به‌زودی اعلام می‌شود
+                        </button>
+                    @endif
                 </div>
             </div>
         </div>
@@ -247,9 +252,15 @@
                             @endif
                         </div>
 
-                        <button type="button" class="btn-buy-course">
-                            <i class="bi bi-cart-plus"></i> خرید ماما همراه زایمان
-                        </button>
+                        @if($price['base'] > 0)
+                            <button type="button" class="btn-buy-course" data-bs-toggle="modal" data-bs-target="#doulaCheckoutModal">
+                                <i class="bi bi-cart-plus"></i> خرید ماما همراه زایمان
+                            </button>
+                        @else
+                            <button type="button" class="btn-buy-course" disabled>
+                                قیمت به‌زودی اعلام می‌شود
+                            </button>
+                        @endif
 
                         <ul class="course-panel-list">
                             <li><i class="bi bi-check-circle-fill"></i> همراهی در طول زایمان</li>
@@ -262,4 +273,94 @@
         </div>
     </section>
 
+    @if($price['base'] > 0)
+        <div class="modal fade" id="doulaCheckoutModal" tabindex="-1" aria-labelledby="doulaCheckoutModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('front.doula-mamas.checkout', $mamaType) }}">
+                        @csrf
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="doulaCheckoutModalLabel">تکمیل اطلاعات خرید</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                        </div>
+                        <div class="modal-body">
+                            @if(session('error'))
+                                <div class="alert alert-danger">{{ session('error') }}</div>
+                            @endif
+                            @if($errors->any())
+                                <div class="alert alert-danger">{{ $errors->first() }}</div>
+                            @endif
+
+                            <div class="mb-3">
+                                <label class="form-label">محدوده</label>
+                                <input type="text" class="form-control" value="{{ $mamaLocation ?: '—' }}" disabled>
+                                <div class="form-text">استان و شهر بر اساس مامای انتخاب‌شده ثبت می‌شود.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="doula_date">تاریخ مورد نظر برای زایمان</label>
+                                <input type="text" name="doula_date" id="doula_date"
+                                       class="form-control @error('doula_date') is-invalid @enderror"
+                                       placeholder="۱۴۰۳/۰۵/۲۰" autocomplete="off"
+                                       value="{{ old('doula_date') }}">
+                                @error('doula_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="address">آدرس شما</label>
+                                <textarea name="address" id="address" rows="3" maxlength="2000"
+                                          class="form-control @error('address') is-invalid @enderror"
+                                          placeholder="آدرس دقیق محل زایمان">{{ old('address') }}</textarea>
+                                @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label" for="user_description">توضیحات (اختیاری)</label>
+                                <textarea name="user_description" id="user_description" rows="2" maxlength="255"
+                                          class="form-control">{{ old('user_description') }}</textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="text-muted">مبلغ قابل پرداخت</span>
+                                <strong class="course-detail-price-final">{{ number_format($price['final']) }} تومان</strong>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">انصراف</button>
+                            <button type="submit" class="btn-buy-course">پرداخت و ثبت درخواست</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
+
 @endsection
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('admin/assets/css/persianDatepicker-default.css') }}"/>
+@endpush
+
+@push('scripts')
+    <script src="{{ asset('front/assets/bootstrap/jquery-3.6.0.min.js') }}"></script>
+    <script src="{{ asset('admin/assets/js/persianDatepicker.min.js') }}"></script>
+    <script>
+        (function () {
+            if (window.jQuery && jQuery.fn.persianDatepicker) {
+                jQuery('#doula_date').persianDatepicker({
+                    format: 'YYYY/MM/DD',
+                    autoClose: true,
+                    initialValue: false,
+                    observer: true,
+                });
+            }
+
+            var modalElement = document.getElementById('doulaCheckoutModal');
+            @if(session('error') || $errors->any())
+                if (modalElement && window.bootstrap) {
+                    new bootstrap.Modal(modalElement).show();
+                }
+            @endif
+        })();
+    </script>
+@endpush

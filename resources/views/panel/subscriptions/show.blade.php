@@ -15,6 +15,14 @@
                     </button>
                 </form>
             @endif
+            @if($type === 'doula' && $record->status === \App\Enums\DoulaSubscriptionStatus::PayWaiting)
+                <form method="POST" action="{{ route('user.subscriptions.doula.pay', $record->id) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-credit-card ms-1"></i>پرداخت و فعال‌سازی
+                    </button>
+                </form>
+            @endif
             <a href="{{ route($listRoute) }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-right ms-1"></i>بازگشت به فهرست</a>
         </div>
     </div>
@@ -36,6 +44,9 @@
                 @if($record->doula_date)<div class="col-12 col-md-6"><div class="small text-muted">تاریخ درخواستی</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->doula_date)->format('Y/m/d') }}</strong></div>@endif
                 @if($record->address)<div class="col-12"><div class="small text-muted">نشانی</div><strong>{{ $record->address }}</strong></div>@endif
                 @if($record->user_description)<div class="col-12"><div class="small text-muted">توضیحات شما</div><p class="mb-0">{{ $record->user_description }}</p></div>@endif
+                @if($record->mama_confirmed_at)<div class="col-12 col-md-6"><div class="small text-muted">تأیید انجام زایمان توسط ماما</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->mama_confirmed_at)->format('Y/m/d H:i') }}</strong></div>@endif
+                @if($record->mom_confirmed_at)<div class="col-12 col-md-6"><div class="small text-muted">تأیید شما</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->mom_confirmed_at)->format('Y/m/d H:i') }}</strong></div>@endif
+                @if($record->funds_released_at)<div class="col-12 col-md-6"><div class="small text-muted">آزادسازی مبلغ ماما</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->funds_released_at)->format('Y/m/d H:i') }}</strong></div>@endif
                 @if($record->status === \App\Enums\DoulaSubscriptionStatus::MomWaiting)
                     <div class="col-12">
                         <div class="alert alert-info mb-2">ماما تایید کرده است که زایمان انجام شده است و در خدمتتون بود، ایا مورد تایید هست؟ </div>

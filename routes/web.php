@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Front\CartController;
 use App\Http\Controllers\Front\CourseController;
+use App\Http\Controllers\Front\DoulaCheckoutController;
 use App\Http\Controllers\Front\DoulaMamaController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\MonthlyMamaController;
@@ -96,6 +97,10 @@ Route::middleware('auth')->group(function () {
         ->name('front.cart.checkout');
     Route::get('/payments/online-visits/{onlineVisit}/success', [OnlineVisitCheckoutController::class, 'success'])
         ->name('front.online-visits.payment.success');
+    Route::post('/doula-mamas/{mamaType}/checkout', [DoulaCheckoutController::class, 'checkout'])
+        ->name('front.doula-mamas.checkout');
+    Route::get('/payments/doula/{doulaSubscription}/success', [DoulaCheckoutController::class, 'success'])
+        ->name('front.doula-mamas.payment.success');
 });
 
 Route::get('/payments/zibal/callback', [ZibalCallbackController::class, 'handle'])
@@ -308,6 +313,7 @@ Route::middleware(['auth', 'role:super-admin|user'])
             Route::get('/online-visits', [UserSubscriptionController::class, 'onlineVisits'])->name('online-visits');
             Route::post('/online-visits/{onlineVisit}/pay', [UserSubscriptionController::class, 'payOnlineVisit'])->name('online-visits.pay');
             Route::get('/doula', [UserSubscriptionController::class, 'doula'])->name('doula');
+            Route::post('/doula/{doulaSubscription}/pay', [UserSubscriptionController::class, 'payDoula'])->name('doula.pay');
             Route::get('/monthly', [UserSubscriptionController::class, 'monthly'])->name('monthly');
             Route::get('/monthly/{subscription}/calls/{call}', [UserSubscriptionController::class, 'showCall'])->name('calls.show');
             Route::get('/monthly/{subscription}/weekly-videos/{weeklyVideo}', [UserSubscriptionController::class, 'showWeeklyVideo'])->name('weekly-videos.show');

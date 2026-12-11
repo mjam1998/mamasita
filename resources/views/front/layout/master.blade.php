@@ -15,6 +15,8 @@
 
     <link rel="stylesheet" href="{{asset('front/assets/css/style.css')}}"/>
 
+    @stack('styles')
+
 </head>
 <body>
 
