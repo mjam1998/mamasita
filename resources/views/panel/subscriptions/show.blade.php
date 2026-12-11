@@ -34,7 +34,9 @@
         </div>
         <div class="row g-3">
             <div class="col-12 col-md-6"><div class="small text-muted">پلن</div><strong>{{ $record->plan?->name ?? '—' }}</strong></div>
-            <div class="col-12 col-md-6"><div class="small text-muted">ماما</div><strong>{{ $record->mama ? $record->mama->first_name.' '.$record->mama->last_name : 'هنوز تعیین نشده' }}</strong></div>
+            <div class="col-12 col-md-6"><div class="small text-muted">ماما</div><strong>{{ $record->mama ? $record->mama->first_name.' '.$record->mama->last_name : 'هنوز تعیین نشده' }}
+                    @if($type === 'doula' && $record->status !== \App\Enums\DoulaSubscriptionStatus::PayWaiting && $record->status !== \App\Enums\DoulaSubscriptionStatus::Canceled) {{$record->mama->mobile}} @endif
+                </strong></div>
             <div class="col-12 col-md-6"><div class="small text-muted">تاریخ ثبت</div><strong>{{ \Morilog\Jalali\Jalalian::fromDateTime($record->created_at)->format('Y/m/d H:i') }}</strong></div>
             @if($type === 'monthly')
                 <div class="col-12 col-md-6"><div class="small text-muted">مدت اشتراک</div><strong>{{ $record->month_period }} ماه</strong></div>
