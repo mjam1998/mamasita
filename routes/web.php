@@ -22,10 +22,12 @@ use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\Admin\UserListController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Front\CartController;
 use App\Http\Controllers\Front\CourseController;
 use App\Http\Controllers\Front\DoulaMamaController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\MonthlyMamaController;
+use App\Http\Controllers\Front\OnlineVisitCheckoutController;
 use App\Http\Controllers\Front\OnlineVisitController;
 use App\Http\Controllers\Mama\ActivityDescriptionController as MamaActivityDescriptionController;
 use App\Http\Controllers\Mama\MamaInformationController;
@@ -35,6 +37,7 @@ use App\Http\Controllers\Mama\SubscriptionController as MamaSubscriptionControll
 use App\Http\Controllers\Mama\TicketController as MamaTicketController;
 use App\Http\Controllers\Mama\WalletController as MamaWalletController;
 use App\Http\Controllers\MamaDocumentController;
+use App\Http\Controllers\Payment\ZibalCallbackController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\TinyMceImageController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
@@ -82,6 +85,22 @@ Route::get('/online-visits', [OnlineVisitController::class, 'index'])->name('fro
 Route::get('/online-visits/{mamaType}', [OnlineVisitController::class, 'show'])->name('front.online-visits.show');
 Route::post('/online-visits/{mamaType}/comments', [OnlineVisitController::class, 'storeComment'])
     ->middleware('auth')->name('front.online-visits.comments.store');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/cart', [CartController::class, 'index'])->name('front.cart.index');
+    Route::post('/cart/online-visits/{mamaType}', [CartController::class, 'addOnlineVisit'])
+        ->name('front.cart.online-visits.store');
+    Route::delete('/cart/online-visits', [CartController::class, 'removeOnlineVisit'])
+        ->name('front.cart.online-visits.destroy');
+    Route::post('/cart/checkout', [OnlineVisitCheckoutController::class, 'checkout'])
+        ->name('front.cart.checkout');
+    Route::get('/payments/online-visits/{onlineVisit}/success', [OnlineVisitCheckoutController::class, 'success'])
+        ->name('front.online-visits.payment.success');
+});
+
+Route::get('/payments/zibal/callback', [ZibalCallbackController::class, 'handle'])
+    ->name('payments.zibal.callback');
+Route::view('/payments/failed', 'front.payments.failed')->name('front.payments.failed');
 
 Route::get('/doula-mamas', [DoulaMamaController::class, 'index'])->name('front.doula-mamas.index');
 Route::get('/doula-mamas/{mamaType}', [DoulaMamaController::class, 'show'])->name('front.doula-mamas.show');
@@ -287,6 +306,7 @@ Route::middleware(['auth', 'role:super-admin|user'])
 
         Route::prefix('/subscriptions')->name('user.subscriptions.')->group(function () {
             Route::get('/online-visits', [UserSubscriptionController::class, 'onlineVisits'])->name('online-visits');
+            Route::post('/online-visits/{onlineVisit}/pay', [UserSubscriptionController::class, 'payOnlineVisit'])->name('online-visits.pay');
             Route::get('/doula', [UserSubscriptionController::class, 'doula'])->name('doula');
             Route::get('/monthly', [UserSubscriptionController::class, 'monthly'])->name('monthly');
             Route::get('/monthly/{subscription}/calls/{call}', [UserSubscriptionController::class, 'showCall'])->name('calls.show');

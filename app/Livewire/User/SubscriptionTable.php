@@ -83,6 +83,11 @@ class SubscriptionTable extends Component
         $ownerColumn = $this->context === 'mama' ? 'mama_id' : 'user_id';
         $query = $model::query()->where($ownerColumn, auth()->id())->with(['mama', 'user', 'plan']);
 
+        // ماما نباید ویزیت‌های آنلاین در انتظار پرداخت را ببیند.
+        if ($this->context === 'mama' && $this->type === 'online-visits') {
+            $query->where('status', '!=', SubscriptionStatus::PayWaiting->value);
+        }
+
         $query->when($this->search !== '', fn ($q) => $q->where('track_number', 'like', "%{$this->search}%"))
             ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
             ->when($this->date !== '', fn ($q) => $q->whereDate('created_at', $this->date));

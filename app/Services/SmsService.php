@@ -67,6 +67,24 @@ class SmsService
     }
 
     /**
+     * ارسال پیامک با قالب از پیش تعریف‌شده؛ در صورت نبود شناسه قالب یا
+     * شماره موبایل، ارسال نادیده گرفته می‌شود تا فرایند اصلی متوقف نشود.
+     */
+    public function sendTemplate(string $mobile, ?int $templateId, array $parameters = []): void
+    {
+        if ($mobile === '' || empty($templateId) || empty($this->apiKey)) {
+            Log::info('SMS skipped: template or mobile not configured', [
+                'mobile' => $mobile,
+                'template_id' => $templateId,
+            ]);
+
+            return;
+        }
+
+        $this->send($mobile, $templateId, $parameters);
+    }
+
+    /**
      * تولید کد تصادفی ۵ رقمی
      */
     public function generateCode(): int

@@ -78,7 +78,17 @@
                         @if($type === 'monthly') <td class="text-center">{{ $record->month_period }} ماه</td> @endif
                         <td class="text-center"><span class="badge bg-light text-dark border">{{ $record->status->label() }}</span></td>
                         <td class="text-center text-muted">{{ \Morilog\Jalali\Jalalian::fromDateTime($record->created_at)->format('Y/m/d') }}</td>
-                        <td class="text-center"><a class="btn btn-sm btn-action text-decoration-none" href="{{ route($context === 'mama' ? 'mama.subscriptions.show' : 'user.subscriptions.show', [$type, $record->id]) }}"><i class="bi bi-eye ms-1"></i>مشاهده</a></td>
+                        <td class="text-center">
+                            <a class="btn btn-sm btn-action text-decoration-none" href="{{ route($context === 'mama' ? 'mama.subscriptions.show' : 'user.subscriptions.show', [$type, $record->id]) }}"><i class="bi bi-eye ms-1"></i>مشاهده</a>
+                            @if($context === 'user' && $type === 'online-visits' && $record->status === \App\Enums\SubscriptionStatus::PayWaiting)
+                                <form method="POST" action="{{ route('user.subscriptions.online-visits.pay', $record->id) }}" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-credit-card ms-1"></i>پرداخت
+                                    </button>
+                                </form>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="text-center py-4 text-muted">اشتراکی با این مشخصات پیدا نشد.</td></tr>

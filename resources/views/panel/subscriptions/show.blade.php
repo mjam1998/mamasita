@@ -6,7 +6,17 @@
 <div class="panel-page py-3">
     <div class="panel-page__header">
         <h4 class="panel-page__title"><i class="bi bi-card-list ms-2"></i>جزئیات {{ $title }}</h4>
-        <a href="{{ route($listRoute) }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-right ms-1"></i>بازگشت به فهرست</a>
+        <div class="d-flex gap-2">
+            @if($type === 'online-visits' && $record->status === \App\Enums\SubscriptionStatus::PayWaiting)
+                <form method="POST" action="{{ route('user.subscriptions.online-visits.pay', $record->id) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-credit-card ms-1"></i>پرداخت و فعال‌سازی
+                    </button>
+                </form>
+            @endif
+            <a href="{{ route($listRoute) }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-right ms-1"></i>بازگشت به فهرست</a>
+        </div>
     </div>
 
     <div class="panel-card mb-4"><div class="panel-card__body">

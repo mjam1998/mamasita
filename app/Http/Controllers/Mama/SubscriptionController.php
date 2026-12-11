@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mama;
 
 use App\Enums\CallStatus;
 use App\Enums\DoulaSubscriptionStatus;
+use App\Enums\SubscriptionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Call;
 use App\Models\DoulaSubscription;
@@ -44,6 +45,10 @@ class SubscriptionController extends Controller
         };
 
         $record = $model::query()->where('mama_id', $request->user()->id)->with($relations)->findOrFail($subscription);
+
+        if ($type === 'online-visits' && $record->status === SubscriptionStatus::PayWaiting) {
+            abort(404);
+        }
 
         return view('panel.mama.subscriptions.show', compact('record', 'type', 'title'));
     }

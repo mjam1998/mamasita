@@ -77,9 +77,9 @@
             <div class="navbar-icons d-flex align-items-center gap-3">
                 <a href="#" class="nav-icon"><i class="bi bi-search"></i></a>
                 <a href="{{route('login')}}" class="nav-icon"><i class="bi bi-person"></i></a>
-                <a href="#" class="nav-icon position-relative">
+                <a href="{{ route('front.cart.index') }}" class="nav-icon position-relative">
                     <i class="bi bi-bag"></i>
-                    <span class="cart-badge">0</span>
+                    <span class="cart-badge">{{ session('cart.online_visit') ? 1 : 0 }}</span>
                 </a>
             </div>
         </div>

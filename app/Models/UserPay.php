@@ -13,6 +13,8 @@ class UserPay extends Model
         'authority',
         'track_number',
         'bank_ref_number',
+        'gateway',
+        'gateway_payload',
         'is_paid',
         'paid_at',
         'referenceable_type',
@@ -22,6 +24,7 @@ class UserPay extends Model
     protected $casts = [
         'is_paid' => 'boolean',
         'paid_at' => 'datetime',
+        'gateway_payload' => 'array',
     ];
 
     public function referenceable(): MorphTo

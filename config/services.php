@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'zibal' => [
+        // شناسه پذیرنده (merchant). برای حالت تستی مقدار «zibal» را نگه دارید.
+        'merchant' => env('ZIBAL_MERCHANT', env('ZIBAL_API_KEY', 'zibal')),
+        // آدرس بازگشت از درگاه؛ اگر خالی باشد از route پرداخت استفاده می‌شود.
+        'callback_url' => env('ZIBAL_CALLBACK_URL'),
+        'base_url' => env('ZIBAL_BASE_URL', 'https://gateway.zibal.ir'),
+    ],
+
 ];

@@ -57,10 +57,12 @@
                         @endif
                     </div>
 
-                    {{-- دکمه خرید: فعلا فقط نمایشی است تا فرایند پرداخت در ادامه پیاده‌سازی شود. --}}
-                    <button type="button" class="btn-buy-course">
-                        <i class="bi bi-cart-plus"></i> خرید ویزیت آنلاین
-                    </button>
+                    <form method="POST" action="{{ route('front.cart.online-visits.store', $mamaType) }}">
+                        @csrf
+                        <button type="submit" class="btn-buy-course">
+                            <i class="bi bi-cart-plus"></i> خرید ویزیت آنلاین
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -238,9 +240,12 @@
                             @endif
                         </div>
 
-                        <button type="button" class="btn-buy-course">
-                            <i class="bi bi-cart-plus"></i> خرید ویزیت آنلاین
-                        </button>
+                        <form method="POST" action="{{ route('front.cart.online-visits.store', $mamaType) }}">
+                            @csrf
+                            <button type="submit" class="btn-buy-course">
+                                <i class="bi bi-cart-plus"></i> خرید ویزیت آنلاین
+                            </button>
+                        </form>
 
                         <ul class="course-panel-list">
                             <li><i class="bi bi-check-circle-fill"></i> مشاوره آنلاین با ماما</li>

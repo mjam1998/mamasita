@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers\User;
 
-use App\Http\Controllers\Controller;
 use App\Enums\CallStatus;
 use App\Enums\DoulaSubscriptionStatus;
 use App\Enums\Rate;
+use App\Enums\SubscriptionStatus;
 use App\Enums\VideoType;
+use App\Http\Controllers\Controller;
 use App\Models\Call;
 use App\Models\DoulaSubscription;
 use App\Models\MonthlySubscription;
 use App\Models\OnlineVisit;
+use App\Models\WeeklyVideo;
+use App\Services\Payment\OnlineVisitPaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use App\Models\WeeklyVideo;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserSubscriptionController extends Controller
@@ -98,9 +100,9 @@ class UserSubscriptionController extends Controller
         $weeklyVideo->load('video');
 
         $weeklyVideo->update([
-            'is_seen'=>true
+            'is_seen' => true,
         ]);
-        
+
         return view('panel.subscriptions.weekly-video', compact('monthly', 'weeklyVideo'));
     }
 
@@ -118,6 +120,32 @@ class UserSubscriptionController extends Controller
     public function onlineVisits()
     {
         return view('panel.subscriptions.index', ['type' => 'online-visits']);
+    }
+
+    public function payOnlineVisit(Request $request, OnlineVisit $onlineVisit, OnlineVisitPaymentService $payment)
+    {
+        abort_unless(
+            $request->user()->hasRole('super-admin')
+                || (int) $onlineVisit->user_id === (int) $request->user()->id,
+            404
+        );
+
+        abort_unless(
+            $onlineVisit->status === SubscriptionStatus::PayWaiting,
+            422,
+            'این سفارش در انتظار پرداخت نیست.'
+        );
+
+        $owner = $onlineVisit->user;
+        abort_unless($owner, 404);
+
+        $result = $payment->start($onlineVisit, $owner);
+
+        if (! $result['ok']) {
+            return back()->with('error', $result['message']);
+        }
+
+        return redirect()->away($result['url']);
     }
 
     public function doula()
