@@ -81,7 +81,7 @@
             </ul>
 
             <div class="navbar-icons d-flex align-items-center gap-3">
-              
+
                 <a href="{{route('login')}}" class="nav-icon"><i class="bi bi-person"></i></a>
                 <a href="{{ route('front.cart.index') }}" class="nav-icon position-relative">
                     <i class="bi bi-bag"></i>

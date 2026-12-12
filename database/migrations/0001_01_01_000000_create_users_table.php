@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->id();
             $table->string('first_name', 255);
             $table->string('last_name', 255);
-            $table->string('national_code', 10)->unique();
+            $table->string('national_code', 10)->unique()->nullable();
             $table->string('mobile', 11)->unique();
             $table->string('password');
             $table->boolean('is_active')->default(1);

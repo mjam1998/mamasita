@@ -20,7 +20,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.index');
+            return $this->redirectFor(Auth::user());
         }
 
         return view('front.auth.login');
@@ -63,28 +63,7 @@ class AuthController extends Controller
                 ]);
         }
 
-        $user = Auth::user();
-
-        $isAdmin = $user->hasRole('super-admin');
-        $isUser = $user->hasRole('user');
-
-        if ($isAdmin && $isUser) {
-            return view('front.auth.select-panel');
-        }
-
-        if ($isUser) {
-            return redirect()->route('user.index');
-        }
-
-        if ($user->hasRole('pending-mama')) {
-            return redirect()->route('mama.information.edit');
-        }
-
-        if ($user->hasRole('mama')) {
-            return redirect()->route('mama.index');
-        }
-
-        return redirect()->route('admin.index');
+        return $this->redirectFor(Auth::user());
     }
 
     public function logout(Request $request)
@@ -111,7 +90,7 @@ class AuthController extends Controller
         $request->validate([
             'first_name' => ['required', 'string', 'max:250'],
             'last_name' => ['required', 'string', 'max:250'],
-            'national_code' => ['required_if:account_type,mama', 'digits:10', 'unique:users,national_code', new Nationalcode()],
+            'national_code' => ['required_if:account_type,mama', 'digits:10', 'unique:users,national_code', new Nationalcode],
             'mobile' => ['required', 'regex:/^09\d{9}$/', 'unique:users,mobile'],
             'account_type' => ['required', 'in:user,mama'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
@@ -416,6 +395,44 @@ class AuthController extends Controller
 
         return redirect()->route('login')
             ->with('success', 'رمز عبور با موفقیت تغییر یافت. وارد شوید.');
+    }
+
+    /**
+     * کاربر را بر اساس نقش‌های واقعی‌اش به پنل درست هدایت می‌کند تا کاربر
+     * یا ماما هرگز به‌صورت اشتباه وارد پنل مدیریت نشود.
+     */
+    private function redirectFor(User $user)
+    {
+        $roleNames = $user->getRoleNames();
+
+        $isAdmin = $user->hasRole('super-admin')
+            || $roleNames->contains(fn ($role) => str_starts_with((string) $role, 'manage-'));
+        $isUser = $user->hasRole('user');
+        $isMama = $user->hasRole('mama');
+        $isPendingMama = $user->hasRole('pending-mama');
+
+        if ($isAdmin && $isUser) {
+            return view('front.auth.select-panel');
+        }
+
+        if ($isAdmin) {
+            return redirect()->route('admin.index');
+        }
+
+        if ($isPendingMama) {
+            return redirect()->route('mama.information.edit');
+        }
+
+        if ($isMama) {
+            return redirect()->route('mama.index');
+        }
+
+        if ($isUser) {
+            return redirect()->route('user.index');
+        }
+
+        return redirect()->route('home')
+            ->with('error', 'نقشی برای این حساب کاربری تعریف نشده است. با پشتیبانی تماس بگیرید.');
     }
 
     private function toEnglishDigits(?string $value): ?string

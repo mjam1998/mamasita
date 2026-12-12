@@ -17,6 +17,7 @@ class UserPay extends Model
         'gateway_payload',
         'is_paid',
         'paid_at',
+        'refunded_at',
         'referenceable_type',
         'referenceable_id',
     ];
@@ -24,6 +25,7 @@ class UserPay extends Model
     protected $casts = [
         'is_paid' => 'boolean',
         'paid_at' => 'datetime',
+        'refunded_at' => 'datetime',
         'gateway_payload' => 'array',
     ];
 

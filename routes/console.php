@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\AssignWeeklyVideosJob;
+use App\Jobs\CompleteExpiredMonthlySubscriptionsJob;
 use App\Jobs\ReleaseDoulaFundsJob;
 use App\Jobs\RemindMissedCallsJob;
 use Illuminate\Support\Facades\Schedule;
@@ -16,3 +17,7 @@ Schedule::job(new AssignWeeklyVideosJob)
 Schedule::job(new RemindMissedCallsJob)
     ->hourly()
     ->name('remind-missed-calls');
+
+Schedule::job(new CompleteExpiredMonthlySubscriptionsJob)
+    ->hourly()
+    ->name('complete-expired-monthly-subscriptions');

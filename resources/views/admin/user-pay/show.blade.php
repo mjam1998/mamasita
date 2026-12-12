@@ -12,6 +12,16 @@
         </a>
     </div>
 
+    @if($userPay->refunded_at)
+        <div class="alert alert-warning d-flex align-items-center gap-2 rounded-4 mb-4">
+            <i class="bi bi-arrow-counterclockwise fs-4"></i>
+            <div>
+                <strong>این پرداخت عودت داده شده است.</strong>
+                <span class="d-block small">تاریخ عودت: {{ jdate($userPay->refunded_at)->format('Y/m/d - H:i') }}</span>
+            </div>
+        </div>
+    @endif
+
     @php
         // نگاشت و استخراج اطلاعات مدل‌های پلی‌مورفیک با رنگ‌ها و کنتراست شفاف
         $ref = $userPay->referenceable;

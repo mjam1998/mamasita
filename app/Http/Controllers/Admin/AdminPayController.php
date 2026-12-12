@@ -4,13 +4,22 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AdminPayStatus;
 use App\Enums\AdminPayType;
+use App\Enums\CallStatus;
+use App\Enums\CourseOrderStatus;
+use App\Enums\DoulaSubscriptionStatus;
 use App\Enums\PlatformRevenueDirection;
 use App\Enums\PlatformRevenueType;
+use App\Enums\SubscriptionStatus;
 use App\Enums\TransactionDirection;
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Models\AdminPay;
+use App\Models\CourseOrder;
+use App\Models\DoulaSubscription;
+use App\Models\MonthlySubscription;
+use App\Models\OnlineVisit;
 use App\Models\PlatformRevenue;
+use App\Models\Ticket;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserPay;
@@ -19,6 +28,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Morilog\Jalali\Jalalian;
 
@@ -107,6 +117,14 @@ class AdminPayController extends Controller
 
                     $userPay = UserPay::find($validated['user_pay_id']);
 
+                    if (! $userPay->is_paid) {
+                        throw new Exception('فقط پرداخت‌های موفق قابل بازگشت وجه هستند.');
+                    }
+
+                    if ($userPay->refunded_at !== null) {
+                        throw new Exception('این تراکنش قبلاً به‌طور کامل عودت داده شده است.');
+                    }
+
                     if ($validated['amount'] > $userPay->amount) {
                         throw new Exception('مبلغ پرداختی بازگشتی نمیتواند بیشتر از پرداختی کاربر باشد.');
                     }
@@ -118,6 +136,19 @@ class AdminPayController extends Controller
 
                     if ($userPay->amount < $validated['amount'] + $sumUserPay) {
                         throw new Exception('برای این تراکنش کاربر قبلا تراکنش های بازگشتی ثبت شده و مبلغ وارد شده به همراه مبالغ پرداختی قبلی به کاربر بیشتر از پرداختی خود کاربر میباشد.');
+                    }
+
+                    $alreadyRefunded = (int) AdminPay::query()
+                        ->where('user_pay_id', $userPay->id)
+                        ->where('type', AdminPayType::Refund->value)
+                        ->where('status', AdminPayStatus::Paid->value)
+                        ->sum('amount');
+
+                    $totalRefunded = $alreadyRefunded + (int) $validated['amount'];
+
+                    if ($totalRefunded >= (int) $userPay->amount) {
+                        $userPay->update(['refunded_at' => now()]);
+                        $this->cancelReferencedService($userPay);
                     }
 
                     PlatformRevenue::create([
@@ -192,6 +223,7 @@ class AdminPayController extends Controller
 
         $pays = UserPay::where('track_number', 'like', "%{$q}%")
             ->where('is_paid', true)
+            ->whereNull('refunded_at')
             ->with('user')
             ->limit(15)
             ->get();
@@ -333,6 +365,195 @@ class AdminPayController extends Controller
 
         } catch (Exception $e) {
             return back()->withInput()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * پس از عودت کامل وجه، سرویس خریداری‌شده لغو می‌شود، تیکت‌های مرتبط بسته
+     * می‌شوند و در صورت امکان سهم ماما از کیف پول او برگشت داده می‌شود.
+     */
+    private function cancelReferencedService(UserPay $userPay): void
+    {
+        $reference = $userPay->referenceable;
+
+        if (! $reference) {
+            return;
+        }
+
+        if ($reference instanceof OnlineVisit) {
+            $reference->status = SubscriptionStatus::Canceled;
+            $reference->save();
+            $this->closeTicket($reference->ticket_id);
+            $this->reverseMamaAvailableShare($reference->mama_id, (int) $reference->mama_share, $reference);
+
+            return;
+        }
+
+        if ($reference instanceof MonthlySubscription) {
+            $this->reverseMonthlyBlockedFunds($reference);
+            $reference->status = SubscriptionStatus::Canceled;
+            $reference->save();
+            $this->closeTicket($reference->ticket_id);
+
+            return;
+        }
+
+        if ($reference instanceof DoulaSubscription) {
+            $this->reverseDoulaFunds($reference);
+            $reference->status = DoulaSubscriptionStatus::Canceled;
+            $reference->save();
+
+            return;
+        }
+
+        if ($reference instanceof CourseOrder) {
+            $reference->status = CourseOrderStatus::Canceled;
+            $reference->save();
+        }
+    }
+
+    private function closeTicket(?int $ticketId): void
+    {
+        if (! $ticketId) {
+            return;
+        }
+
+        $ticket = Ticket::query()->find($ticketId);
+
+        if ($ticket && $ticket->status !== 'closed') {
+            $ticket->close();
+        }
+    }
+
+    private function reverseMonthlyBlockedFunds(MonthlySubscription $subscription): void
+    {
+        $mamaShare = (int) $subscription->mama_share;
+
+        if ($mamaShare <= 0) {
+            return;
+        }
+
+        $released = (int) $subscription->calls()
+            ->where('status', CallStatus::Approved->value)
+            ->sum('pay_amount');
+
+        $remaining = $mamaShare - $released;
+
+        if ($remaining <= 0) {
+            return;
+        }
+
+        $wallet = Wallet::query()->where('user_id', $subscription->mama_id)->lockForUpdate()->first();
+
+        if (! $wallet) {
+            return;
+        }
+
+        try {
+            $wallet->settleBlocked($remaining);
+            $wallet->refresh();
+
+            Transaction::create([
+                'wallet_id' => $wallet->id,
+                'track_number' => $this->uniqueTransactionTrackNumber(),
+                'amount' => $remaining,
+                'direction' => TransactionDirection::Debit,
+                'type' => TransactionType::Settle,
+                'total_balance_after' => $wallet->total_balance,
+                'available_balance_after' => $wallet->available_balance,
+                'blocked_balance_after' => $wallet->blocked_balance,
+                'referenceable_type' => MonthlySubscription::class,
+                'referenceable_id' => $subscription->id,
+                'description' => 'برگشت سهم ماما از اشتراک ماهانه لغوشده با کد پیگیری '.$subscription->track_number,
+            ]);
+        } catch (\Throwable $exception) {
+            Log::warning('Reverse monthly blocked funds failed', [
+                'monthly_subscription_id' => $subscription->id,
+                'message' => $exception->getMessage(),
+            ]);
+        }
+    }
+
+    private function reverseDoulaFunds(DoulaSubscription $subscription): void
+    {
+        $amount = (int) $subscription->mama_share;
+
+        if ($amount <= 0) {
+            return;
+        }
+
+        $wallet = Wallet::query()->where('user_id', $subscription->mama_id)->lockForUpdate()->first();
+
+        if (! $wallet) {
+            return;
+        }
+
+        try {
+            if ($subscription->funds_released_at === null) {
+                $wallet->settleBlocked($amount);
+                $transactionType = TransactionType::Settle;
+            } else {
+                $wallet->withdraw($amount);
+                $transactionType = TransactionType::Withdraw;
+            }
+
+            $wallet->refresh();
+
+            Transaction::create([
+                'wallet_id' => $wallet->id,
+                'track_number' => $this->uniqueTransactionTrackNumber(),
+                'amount' => $amount,
+                'direction' => TransactionDirection::Debit,
+                'type' => $transactionType,
+                'total_balance_after' => $wallet->total_balance,
+                'available_balance_after' => $wallet->available_balance,
+                'blocked_balance_after' => $wallet->blocked_balance,
+                'referenceable_type' => DoulaSubscription::class,
+                'referenceable_id' => $subscription->id,
+                'description' => 'برگشت سهم ماما از ماما همراه زایمان لغوشده با کد پیگیری '.$subscription->track_number,
+            ]);
+        } catch (\Throwable $exception) {
+            Log::warning('Reverse doula funds failed', [
+                'doula_subscription_id' => $subscription->id,
+                'message' => $exception->getMessage(),
+            ]);
+        }
+    }
+
+    private function reverseMamaAvailableShare(?int $mamaId, int $amount, OnlineVisit $visit): void
+    {
+        if (! $mamaId || $amount <= 0) {
+            return;
+        }
+
+        $wallet = Wallet::query()->where('user_id', $mamaId)->lockForUpdate()->first();
+
+        if (! $wallet) {
+            return;
+        }
+
+        try {
+            $wallet->withdraw($amount);
+            $wallet->refresh();
+
+            Transaction::create([
+                'wallet_id' => $wallet->id,
+                'track_number' => $this->uniqueTransactionTrackNumber(),
+                'amount' => $amount,
+                'direction' => TransactionDirection::Debit,
+                'type' => TransactionType::Withdraw,
+                'total_balance_after' => $wallet->total_balance,
+                'available_balance_after' => $wallet->available_balance,
+                'blocked_balance_after' => $wallet->blocked_balance,
+                'referenceable_type' => OnlineVisit::class,
+                'referenceable_id' => $visit->id,
+                'description' => 'برگشت سهم ماما از ویزیت آنلاین لغوشده با کد پیگیری '.$visit->track_number,
+            ]);
+        } catch (\Throwable $exception) {
+            Log::warning('Reverse online visit mama share failed', [
+                'online_visit_id' => $visit->id,
+                'message' => $exception->getMessage(),
+            ]);
         }
     }
 
