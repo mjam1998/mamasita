@@ -90,7 +90,14 @@ class AuthController extends Controller
         $request->validate([
             'first_name' => ['required', 'string', 'max:250'],
             'last_name' => ['required', 'string', 'max:250'],
-            'national_code' => ['required_if:account_type,mama', 'digits:10', 'unique:users,national_code', new Nationalcode],
+            'national_code' => [
+                'exclude_if:account_type,user',
+                'required_if:account_type,mama',
+                'digits:10',
+                'unique:users,national_code',
+                new Nationalcode,
+            ],
+
             'mobile' => ['required', 'regex:/^09\d{9}$/', 'unique:users,mobile'],
             'account_type' => ['required', 'in:user,mama'],
             'password' => ['required', 'string', 'min:4', 'confirmed'],
