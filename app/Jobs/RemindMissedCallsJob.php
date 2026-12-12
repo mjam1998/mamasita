@@ -31,8 +31,9 @@ class RemindMissedCallsJob
                         if ($mama?->mobile) {
                             $sms->sendTemplate($mama->mobile, config('sms.templates.monthly_call_reminder'), [
                                 'NAME' => trim(($mama->first_name ?? '').' '.($mama->last_name ?? '')) ?: 'ماما',
+                                'BUYER' => trim(($call->monthlySubscription?->user->first_name ?? '').' '.($call->monthlySubscription?->user->last_name ?? '')) ?: 'ماما',
+                                'TYPE' => 'ماهانه',
                                 'TRACK' => $call->monthlySubscription?->track_number ?? '',
-                                'EXPIRE' => $call->expire_at ? Jalalian::fromDateTime($call->expire_at)->format('Y/m/d') : '',
                             ]);
                         }
 

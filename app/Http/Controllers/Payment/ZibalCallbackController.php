@@ -332,9 +332,8 @@ class ZibalCallbackController extends Controller
 
         if ($buyer?->mobile) {
             $sms->sendTemplate($buyer->mobile, config('sms.templates.course_purchase'), [
-                'NAME' => trim(($buyer->first_name ?? '').' '.($buyer->last_name ?? '')) ?: 'کاربر',
-                'TRACK' => $order->track_number,
-                'AMOUNT' => number_format((int) $order->pay_amount),
+                'NAME' => trim(($buyer->first_name ?? '')) ?: 'کاربر',
+                'TYPE' => 'دوره ویدیویی آموزشی',
             ]);
         }
 
@@ -345,7 +344,7 @@ class ZibalCallbackController extends Controller
 
         foreach ($admins as $admin) {
             $sms->sendTemplate($admin->mobile, config('sms.templates.course_admin'), [
-                'NAME' => trim(($admin->first_name ?? '').' '.($admin->last_name ?? '')) ?: 'مدیر',
+                'TYPE' => 'دوره ویدیویی آموزشی',
                 'TRACK' => $order->track_number,
                 'AMOUNT' => number_format((int) $order->pay_amount),
             ]);
@@ -359,17 +358,17 @@ class ZibalCallbackController extends Controller
 
         if ($buyer?->mobile) {
             $sms->sendTemplate($buyer->mobile, config('sms.templates.monthly_purchase'), [
-                'NAME' => trim(($buyer->first_name ?? '').' '.($buyer->last_name ?? '')) ?: 'کاربر',
-                'TRACK' => $subscription->track_number,
-                'AMOUNT' => number_format((int) $subscription->pay_amount),
+                'NAME' => trim(($buyer->first_name ?? '')) ?: 'کاربر',
+                'TYPE' => 'اشتراک ماهانه',
             ]);
         }
 
         if ($mama?->mobile) {
             $sms->sendTemplate($mama->mobile, config('sms.templates.monthly_mama'), [
-                'NAME' => trim(($mama->first_name ?? '').' '.($mama->last_name ?? '')) ?: 'ماما',
+                'NAME' => trim(($mama->first_name ?? '')) ?: 'ماما',
+                'BUYER' => trim(($buyer->first_name ?? '')) ?: 'کاربر',
+                'TYPE' => 'اشتراک ماهانه',
                 'TRACK' => $subscription->track_number,
-                'AMOUNT' => number_format((int) $subscription->mama_share),
             ]);
         }
 
@@ -380,7 +379,7 @@ class ZibalCallbackController extends Controller
 
         foreach ($admins as $admin) {
             $sms->sendTemplate($admin->mobile, config('sms.templates.monthly_admin'), [
-                'NAME' => trim(($admin->first_name ?? '').' '.($admin->last_name ?? '')) ?: 'مدیر',
+                'TYPE' => 'اشتراک ماهانه',
                 'TRACK' => $subscription->track_number,
                 'AMOUNT' => number_format((int) $subscription->pay_amount),
             ]);
@@ -452,17 +451,17 @@ class ZibalCallbackController extends Controller
 
         if ($buyer?->mobile) {
             $sms->sendTemplate($buyer->mobile, config('sms.templates.online_visit_purchase'), [
-                'NAME' => trim(($buyer->first_name ?? '').' '.($buyer->last_name ?? '')) ?: 'کاربر',
-                'TRACK' => $visit->track_number,
-                'AMOUNT' => number_format((int) $visit->pay_amount),
+                'NAME' => trim(($buyer->first_name ?? '')) ?: 'کاربر',
+                'TYPE' => 'ویزیت آنلاین',
             ]);
         }
 
         if ($mama?->mobile) {
             $sms->sendTemplate($mama->mobile, config('sms.templates.online_visit_mama'), [
-                'NAME' => trim(($mama->first_name ?? '').' '.($mama->last_name ?? '')) ?: 'ماما',
+                'NAME' => trim(($mama->first_name ?? '')) ?: 'ماما',
+                'BUYER' => trim(($buyer->first_name ?? '')) ?: 'کاربر',
+                'TYPE' => 'ویزیت آنلاین',
                 'TRACK' => $visit->track_number,
-                'AMOUNT' => number_format((int) $visit->mama_share),
             ]);
         }
 
@@ -473,7 +472,7 @@ class ZibalCallbackController extends Controller
 
         foreach ($admins as $admin) {
             $sms->sendTemplate($admin->mobile, config('sms.templates.online_visit_admin'), [
-                'NAME' => trim(($admin->first_name ?? '').' '.($admin->last_name ?? '')) ?: 'مدیر',
+                'TYPE' => 'ویزیت آنلاین',
                 'TRACK' => $visit->track_number,
                 'AMOUNT' => number_format((int) $visit->pay_amount),
             ]);
@@ -487,17 +486,17 @@ class ZibalCallbackController extends Controller
 
         if ($buyer?->mobile) {
             $sms->sendTemplate($buyer->mobile, config('sms.templates.doula_purchase'), [
-                'NAME' => trim(($buyer->first_name ?? '').' '.($buyer->last_name ?? '')) ?: 'کاربر',
-                'TRACK' => $subscription->track_number,
-                'AMOUNT' => number_format((int) $subscription->pay_amount),
+                'NAME' => trim(($buyer->first_name ?? '')) ?: 'کاربر',
+                'TYPE' => 'ماما همراه زایمان',
             ]);
         }
 
         if ($mama?->mobile) {
             $sms->sendTemplate($mama->mobile, config('sms.templates.doula_mama'), [
-                'NAME' => trim(($mama->first_name ?? '').' '.($mama->last_name ?? '')) ?: 'ماما',
+                'NAME' => trim(($mama->first_name ?? '')) ?: 'ماما',
+                'BUYER' => trim(($buyer->first_name ?? '')) ?: 'کاربر',
+                'TYPE' => 'ماما همراه زایمان',
                 'TRACK' => $subscription->track_number,
-                'AMOUNT' => number_format((int) $subscription->mama_share),
             ]);
         }
 
@@ -508,7 +507,7 @@ class ZibalCallbackController extends Controller
 
         foreach ($admins as $admin) {
             $sms->sendTemplate($admin->mobile, config('sms.templates.doula_admin'), [
-                'NAME' => trim(($admin->first_name ?? '').' '.($admin->last_name ?? '')) ?: 'مدیر',
+                'TYPE' => 'ماما همراه زایمان',
                 'TRACK' => $subscription->track_number,
                 'AMOUNT' => number_format((int) $subscription->pay_amount),
             ]);

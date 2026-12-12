@@ -62,7 +62,7 @@ class SmsService
         $this->send(
             mobile: $mobile,
             templateId: (int) config('sms.templates.verify_code'),
-            parameters: ['CODE' => $code, 'NAME' => $name],
+            parameters: ['NAME' => $name, 'CODE' => $code],
         );
     }
 
