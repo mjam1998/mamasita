@@ -63,6 +63,10 @@
                     <a class="nav-link {{ request()->routeIs('front.monthly-mamas.*') ? 'active' : '' }}"
                        href="{{ route('front.monthly-mamas.index') }}">اشتراک ماهانه</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('front.blogs.*') ? 'active' : '' }}"
+                       href="{{ route('front.blogs.index') }}">وبلاگ</a>
+                </li>
 
                 @foreach($extraPages as $extraPage)
                     <li class="nav-item">
@@ -127,6 +131,7 @@
                     <li><a href="{{ route('front.online-visits.index') }}">ویزیت آنلاین</a></li>
                     <li><a href="{{ route('front.monthly-mamas.index') }}">اشتراک ماهانه </a></li>
                     <li><a href="{{ route('front.doula-mamas.index') }}">مامای همراه</a></li>
+                    <li><a href="{{ route('front.blogs.index') }}">وبلاگ</a></li>
                 </ul>
             </div>
 

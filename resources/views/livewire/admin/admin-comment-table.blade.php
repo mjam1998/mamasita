@@ -9,6 +9,7 @@
     @php
         $typeLabels = [
             \App\Models\Course::class => 'دوره آموزشی',
+            \App\Models\Blog::class => 'مقاله وبلاگ',
             \App\Models\MamaInformation::class => 'ماما',
             \App\Models\MamaType::class => 'ماما (حوزه فعالیت)',
         ];
@@ -83,6 +84,11 @@
                             <a href="{{ route('front.courses.show', $comment->commentable->slug) }}"
                                target="_blank" rel="noopener" class="text-decoration-none">
                                 {{ \Illuminate\Support\Str::limit($comment->commentable->name, 25) }}
+                            </a>
+                        @elseif($comment->commentable_type === \App\Models\Blog::class && $comment->commentable)
+                            <a href="{{ route('front.blogs.show', $comment->commentable->slug) }}"
+                               target="_blank" rel="noopener" class="text-decoration-none">
+                                {{ \Illuminate\Support\Str::limit($comment->commentable->title, 25) }}
                             </a>
                         @elseif($comment->commentable_type === \App\Models\MamaInformation::class && $comment->commentable)
                             <span>

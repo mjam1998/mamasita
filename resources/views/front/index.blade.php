@@ -270,7 +270,7 @@
                     <h2 class="section-title">وبلاگ</h2>
                     <p class="section-sub">مطالب مفید برای یک بارداری و زایمان سالم</p>
                 </div>
-                <a href="#" class="btn-see-all"><i class="bi bi-arrow-right"></i> مشاهده همه مقالات</a>
+                <a href="{{ route('front.blogs.index') }}" class="btn-see-all"><i class="bi bi-arrow-right"></i> مشاهده همه مقالات</a>
             </div>
 
             <div class="slider-wrapper position-relative">
@@ -285,15 +285,15 @@
                     <div class="slider-track" id="blogTrack">
 
                         @foreach($blogs as $blog)
-                            <div class="blog-card">
+                            <a href="{{ route('front.blogs.show', $blog->slug) }}" class="blog-card d-block text-decoration-none text-reset">
                                 <div class="blog-thumb">
-                                    <img src="{{asset('blogs/'.$blog->image)}}" alt="{{$blog?->image_alt}}" title="{{$blog->image_title}}"/>
+                                    <img src="{{asset('blogs/'.$blog->image)}}" alt="{{$blog->image_alt ?: $blog->title}}" title="{{$blog->image_title}}"/>
                                 </div>
                                 <div class="blog-body">
                                     <h3 class="blog-title">{{$blog->title}}</h3>
                                     <p class="blog-date"><i class="bi bi-calendar3"></i> {{ jdate($blog->created_at)->format('Y/m/d') }}</p>
                                 </div>
-                            </div>
+                            </a>
                         @endforeach
 
 

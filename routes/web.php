@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\Admin\UserListController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Front\BlogController;
 use App\Http\Controllers\Front\CartController;
 use App\Http\Controllers\Front\CourseCheckoutController;
 use App\Http\Controllers\Front\CourseController;
@@ -83,6 +84,11 @@ Route::get('/courses/index', [CourseController::class, 'index'])->name('front.co
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('front.courses.show');
 Route::post('/courses/{course:slug}/comments', [CourseController::class, 'storeComment'])
     ->middleware('auth')->name('front.courses.comments.store');
+
+Route::get('/blogs/index', [BlogController::class, 'index'])->name('front.blogs.index');
+Route::get('/blogs/{blog:slug}', [BlogController::class, 'show'])->name('front.blogs.show');
+Route::post('/blogs/{blog:slug}/comments', [BlogController::class, 'storeComment'])
+    ->middleware('auth')->name('front.blogs.comments.store');
 
 Route::get('/online-visits', [OnlineVisitController::class, 'index'])->name('front.online-visits.index');
 Route::get('/online-visits/{mamaType}', [OnlineVisitController::class, 'show'])->name('front.online-visits.show');
@@ -267,7 +273,7 @@ Route::prefix('/admin')->middleware(['auth', 'role:super-admin|manage-plan|manag
                 Route::put('/{course}/update', [AdminCourseController::class, 'update'])->name('admin.courses.update');
             });
 
-        Route::middleware('role:super-admin|manage-course')
+        Route::middleware('role:super-admin|manage-course|manage-blog')
             ->prefix('/comments')->group(function () {
                 Route::get('/index', [AdminCommentController::class, 'index'])->name('admin.comments.index');
             });

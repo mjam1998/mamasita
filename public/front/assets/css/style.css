@@ -648,6 +648,59 @@ img { max-width: 100%; }
   gap: 0.3rem;
 }
 
+/* ---------- blog list & detail ---------- */
+.blogs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.blogs-grid .blog-card {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.blog-excerpt {
+  font-size: 0.8rem;
+  color: var(--text-mid);
+  margin: 0.4rem 0 0;
+  line-height: 1.8;
+}
+
+.blog-content {
+  overflow-x: auto;
+}
+
+.blog-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.blog-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.blog-content table th,
+.blog-content table td {
+  border: 1px solid #f3e3ec;
+  padding: 0.5rem;
+  text-align: right;
+}
+
+.blog-cover {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: var(--card-radius);
+  margin-bottom: 1.5rem;
+}
+
 /* ================================================
    FOOTER
    ================================================ */

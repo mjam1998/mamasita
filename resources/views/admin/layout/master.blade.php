@@ -49,7 +49,7 @@
                 <i class="bi  bi-grid-1x2-fill"></i><span> داشبورد </span>
             </a>
 
-            @hasrole('super-admin|manage-course')
+            @hasrole('super-admin|manage-course|manage-blog')
             <a
                 class="sidebar-link {{ request()->routeIs('admin.comments.*') ? 'active' : '' }}"
                 data-page="comments"
