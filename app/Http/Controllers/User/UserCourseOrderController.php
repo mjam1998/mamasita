@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Enums\CourseOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\CourseOrder;
+use App\Services\Payment\CoursePaymentService;
 use Illuminate\Http\Request;
 
 class UserCourseOrderController extends Controller
@@ -47,5 +48,31 @@ class UserCourseOrderController extends Controller
             ->findOrFail($courseOrder);
 
         return view('panel.course-order.show', compact('order'));
+    }
+
+    public function pay(Request $request, CourseOrder $courseOrder, CoursePaymentService $payment)
+    {
+        abort_unless(
+            $request->user()->hasRole('super-admin')
+                || (int) $courseOrder->user_id === (int) $request->user()->id,
+            404
+        );
+
+        abort_unless(
+            $courseOrder->status === CourseOrderStatus::PayWaiting,
+            422,
+            'این سفارش در انتظار پرداخت نیست.'
+        );
+
+        $owner = $courseOrder->user;
+        abort_unless($owner, 404);
+
+        $result = $payment->start($courseOrder, $owner);
+
+        if (! $result['ok']) {
+            return back()->with('error', $result['message']);
+        }
+
+        return redirect()->away($result['url']);
     }
 }

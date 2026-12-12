@@ -55,10 +55,18 @@
                         @endif
                     </div>
 
-                    {{-- دکمه خرید: فعلا فقط نمایشی است تا فرایند پرداخت در ادامه پیاده‌سازی شود. --}}
-                    <button type="button" class="btn-buy-course">
-                        <i class="bi bi-cart-plus"></i> خرید دوره
-                    </button>
+                    @auth
+                        <form method="POST" action="{{ route('front.cart.courses.store', $course) }}">
+                            @csrf
+                            <button type="submit" class="btn-buy-course">
+                                <i class="bi bi-cart-plus"></i> افزودن به سبد خرید
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="btn-buy-course text-decoration-none d-inline-block">
+                            <i class="bi bi-cart-plus"></i> افزودن به سبد خرید
+                        </a>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -251,9 +259,18 @@
                             @endif
                         </div>
 
-                        <button type="button" class="btn-buy-course">
-                            <i class="bi bi-cart-plus"></i> خرید دوره
-                        </button>
+                        @auth
+                            <form method="POST" action="{{ route('front.cart.courses.store', $course) }}">
+                                @csrf
+                                <button type="submit" class="btn-buy-course">
+                                    <i class="bi bi-cart-plus"></i> افزودن به سبد خرید
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}" class="btn-buy-course text-decoration-none d-inline-block">
+                                <i class="bi bi-cart-plus"></i> افزودن به سبد خرید
+                            </a>
+                        @endauth
 
                         <ul class="course-panel-list">
                             <li><i class="bi bi-check-circle-fill"></i> دسترسی ویدیویی به دوره</li>

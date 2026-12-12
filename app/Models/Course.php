@@ -12,6 +12,7 @@ class Course extends Model
     protected $fillable = [
         'name',
         'spot_player_code',
+        'spot_offline',
         'slug',
         'price',
         'discount_amount',
@@ -63,9 +64,10 @@ class Course extends Model
     protected function discountPercent(): Attribute
     {
         return Attribute::get(function () {
-            if (!$this->price || !$this->has_discount) {
+            if (! $this->price || ! $this->has_discount) {
                 return 0;
             }
+
             return (int) round(($this->discount_amount / $this->price) * 100);
         });
     }

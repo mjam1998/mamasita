@@ -40,6 +40,14 @@
                 @error('spot_player_code') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
+            {{-- مدت آفلاین اسپات پلیر --}}
+            <div class="col-12 col-md-6">
+                <label class="form-label">مدت آفلاین (روز)</label>
+                <input type="number" name="spot_offline" value="{{ old('spot_offline', 30) }}" min="0" max="3650"
+                       class="form-control custom-input @error('spot_offline') is-invalid @enderror">
+                @error('spot_offline') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+
             {{-- قیمت --}}
             <div class="col-12 col-md-4">
                 <label class="form-label">قیمت دوره (تومان) <span class="text-danger">*</span></label>

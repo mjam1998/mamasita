@@ -65,7 +65,17 @@
                         <td class="text-center">{{ number_format($order->pay_amount) }} تومان</td>
                         <td class="text-center"><span class="badge bg-light text-dark border">{{ $order->status->label() }}</span></td>
                         <td class="text-center text-muted">{{ \Morilog\Jalali\Jalalian::fromDateTime($order->created_at)->format('Y/m/d') }}</td>
-                        <td class="text-center"><a class="btn btn-sm btn-action text-decoration-none" href="{{ route('user.course-orders.show', $order) }}"><i class="bi bi-eye ms-1"></i>مشاهده</a></td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <a class="btn btn-sm btn-action text-decoration-none" href="{{ route('user.course-orders.show', $order) }}"><i class="bi bi-eye ms-1"></i>مشاهده</a>
+                                @if($order->status === \App\Enums\CourseOrderStatus::PayWaiting)
+                                    <form method="POST" action="{{ route('user.course-orders.pay', $order) }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-theme-primary"><i class="bi bi-credit-card ms-1"></i>پرداخت</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="text-center py-4 text-muted">سفارشی با این مشخصات پیدا نشد.</td></tr>

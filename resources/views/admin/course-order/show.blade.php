@@ -159,8 +159,17 @@
                         @endif
                     @else
                         <div class="ov-label">
-                            @if($courseOrder->status->value === 'paid' || $courseOrder->status->value === 'completed')
+                            @if($courseOrder->status === \App\Enums\CourseOrderStatus::Completed)
                                 لایسنسی صادر نشده است.
+                                @if($courseOrder->licence_failed_at)
+                                    <span class="text-danger d-block mt-1">آخرین تلاش ناموفق: {{ \Morilog\Jalali\Jalalian::fromDateTime($courseOrder->licence_failed_at)->format('Y/m/d H:i') }}</span>
+                                @endif
+                                <form method="POST" action="{{ route('admin.course-orders.licence', $courseOrder) }}" class="mt-3">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-theme-primary">
+                                        <i class="bi bi-key ms-1"></i> صدور مجدد لایسنس
+                                    </button>
+                                </form>
                             @else
                                 پس از پرداخت موفق، لایسنس صادر می‌شود.
                             @endif

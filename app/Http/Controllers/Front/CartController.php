@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Front;
 use App\Enums\MamaFiled;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\MamaType;
 use App\Models\Plan;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ class CartController extends Controller
 {
     public function index()
     {
-        $item = $this->onlineVisitItem() ?? $this->monthlyItem();
+        $item = $this->onlineVisitItem() ?? $this->monthlyItem() ?? $this->courseItem();
 
         return view('front.cart.index', compact('item'));
     }
@@ -27,7 +28,7 @@ class CartController extends Controller
             404
         );
 
-        $request->session()->forget('cart.monthly');
+        $request->session()->forget(['cart.monthly', 'cart.course']);
         $request->session()->put('cart.online_visit', $mamaType->id);
 
         return redirect()
@@ -68,7 +69,7 @@ class CartController extends Controller
             return back()->with('error', 'پلن انتخاب‌شده معتبر نیست.');
         }
 
-        $request->session()->forget('cart.online_visit');
+        $request->session()->forget(['cart.online_visit', 'cart.course']);
         $request->session()->put('cart.monthly', [
             'mama_type_id' => $mamaType->id,
             'plan_id' => $plan->id,
@@ -82,6 +83,27 @@ class CartController extends Controller
     public function removeMonthly(Request $request)
     {
         $request->session()->forget('cart.monthly');
+
+        return redirect()
+            ->route('front.cart.index')
+            ->with('success', 'سبد خرید خالی شد.');
+    }
+
+    public function addCourse(Request $request, Course $course)
+    {
+        abort_unless($course->is_active, 404);
+
+        $request->session()->forget(['cart.online_visit', 'cart.monthly']);
+        $request->session()->put('cart.course', $course->id);
+
+        return redirect()
+            ->route('front.cart.index')
+            ->with('success', 'دوره ویدیویی به سبد خرید اضافه شد.');
+    }
+
+    public function removeCourse(Request $request)
+    {
+        $request->session()->forget('cart.course');
 
         return redirect()
             ->route('front.cart.index')
@@ -159,6 +181,40 @@ class CartController extends Controller
             'checkoutRoute' => route('front.cart.monthly.checkout'),
             'backRoute' => route('front.monthly-mamas.index'),
             'backLabel' => 'مشاهده ماماهای اشتراک ماهانه',
+        ];
+    }
+
+    private function courseItem(): ?array
+    {
+        $courseId = session('cart.course');
+
+        if (! $courseId) {
+            return null;
+        }
+
+        $course = Course::query()->find($courseId);
+
+        if (! $course || ! $course->is_active) {
+            session()->forget('cart.course');
+
+            return null;
+        }
+
+        $base = (int) $course->price;
+        $discount = min((int) $course->discount_amount, $base);
+
+        return [
+            'title' => $course->name,
+            'subtitle' => 'دوره ویدیویی',
+            'image' => $course->image ? asset('courses/'.$course->image) : asset('front/assets/img/mom.png'),
+            'base' => $base,
+            'discount' => $discount,
+            'final' => max(0, $base - $discount),
+            'payable' => $base > 0,
+            'removeRoute' => route('front.cart.courses.destroy'),
+            'checkoutRoute' => route('front.cart.courses.checkout'),
+            'backRoute' => route('front.courses.index'),
+            'backLabel' => 'مشاهده دوره‌های آموزشی',
         ];
     }
 

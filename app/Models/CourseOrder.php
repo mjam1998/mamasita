@@ -21,12 +21,15 @@ class CourseOrder extends Model
 
     protected $casts = [
         'status' => CourseOrderStatus::class,
+        'licence_issued_at' => 'datetime',
+        'licence_failed_at' => 'datetime',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
     }
+
     public function course()
     {
         return $this->belongsTo(Course::class);

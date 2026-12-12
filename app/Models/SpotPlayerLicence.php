@@ -13,6 +13,14 @@ class SpotPlayerLicence extends Model
         'spot_licence_id',
         'spot_key',
         'spot_url',
+        'spot_payload',
+        'spot_response',
+        'revoked_at',
+    ];
+
+    protected $casts = [
+        'spot_response' => 'array',
+        'revoked_at' => 'datetime',
     ];
 
     public function user()
@@ -23,5 +31,10 @@ class SpotPlayerLicence extends Model
     public function course()
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function courseOrder()
+    {
+        return $this->belongsTo(CourseOrder::class);
     }
 }

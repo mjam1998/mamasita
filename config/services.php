@@ -43,4 +43,14 @@ return [
         'base_url' => env('ZIBAL_BASE_URL', 'https://gateway.zibal.ir'),
     ],
 
+    'spotplayer' => [
+        // کلید API پنل اسپات پلیر
+        'api_key' => env('SPOTPLAYER_API_KEY'),
+        'base_url' => env('SPOTPLAYER_BASE_URL', 'https://panel.spotplayer.ir'),
+        // دامنه پخش/دانلود لایسنس‌ها
+        'download_base' => env('SPOTPLAYER_DOWNLOAD_BASE', 'https://dl.spotplayer.ir'),
+        // در حالت تستی لایسنس‌ها به صورت test ساخته می‌شوند
+        'test_mode' => env('SPOTPLAYER_TEST_MODE', false),
+    ],
+
 ];

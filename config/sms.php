@@ -20,5 +20,7 @@ return [
         'monthly_mama' => env('SMS_TEMPLATE_MONTHLY_MAMA'),
         'monthly_admin' => env('SMS_TEMPLATE_MONTHLY_ADMIN'),
         'monthly_call_reminder' => env('SMS_TEMPLATE_MONTHLY_CALL_REMINDER'),
+        'course_purchase' => env('SMS_TEMPLATE_COURSE_PURCHASE'),
+        'course_admin' => env('SMS_TEMPLATE_COURSE_ADMIN'),
     ],
 ];

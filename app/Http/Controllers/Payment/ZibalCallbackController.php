@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Payment;
 
+use App\Enums\CourseOrderStatus;
 use App\Enums\DoulaSubscriptionStatus;
 use App\Enums\PlatformRevenueDirection;
 use App\Enums\PlatformRevenueType;
@@ -9,6 +10,7 @@ use App\Enums\SubscriptionStatus;
 use App\Enums\TransactionDirection;
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
+use App\Models\CourseOrder;
 use App\Models\DoulaSubscription;
 use App\Models\MonthlySubscription;
 use App\Models\OnlineVisit;
@@ -23,6 +25,7 @@ use App\Services\MonthlyFundsService;
 use App\Services\MonthlySubscriptionService;
 use App\Services\Payment\ZibalPaymentService;
 use App\Services\SmsService;
+use App\Services\SpotPlayerService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -39,6 +42,7 @@ class ZibalCallbackController extends Controller
         DoulaFundsService $doulaFunds,
         MonthlyFundsService $monthlyFunds,
         MonthlySubscriptionService $monthlyService,
+        SpotPlayerService $spotPlayer,
     ) {
         $trackId = trim((string) $request->query('trackId', ''));
 
@@ -59,7 +63,8 @@ class ZibalCallbackController extends Controller
 
         if (! $referenceable instanceof OnlineVisit
             && ! $referenceable instanceof DoulaSubscription
-            && ! $referenceable instanceof MonthlySubscription) {
+            && ! $referenceable instanceof MonthlySubscription
+            && ! $referenceable instanceof CourseOrder) {
             Log::warning('Zibal callback: unsupported reference type', ['trackId' => $trackId]);
 
             return redirect()->route('home')->with('error', 'نوع تراکنش پشتیبانی نمی‌شود.');
@@ -94,6 +99,7 @@ class ZibalCallbackController extends Controller
                 $referenceable instanceof OnlineVisit => $this->processOnlineVisit($userPay, $verify),
                 $referenceable instanceof DoulaSubscription => $this->processDoula($userPay, $verify, $doulaFunds),
                 $referenceable instanceof MonthlySubscription => $this->processMonthly($userPay, $verify, $monthlyFunds, $monthlyService),
+                $referenceable instanceof CourseOrder => $this->processCourse($userPay, $verify, $spotPlayer),
             };
         } catch (\Throwable $exception) {
             report($exception);
@@ -110,6 +116,7 @@ class ZibalCallbackController extends Controller
                 $referenceable instanceof OnlineVisit => $this->notifyOnlineVisit($referenceable->load(['user', 'mama']), $sms),
                 $referenceable instanceof DoulaSubscription => $this->notifyDoula($referenceable->load(['user', 'mama']), $sms),
                 $referenceable instanceof MonthlySubscription => $this->notifyMonthly($referenceable->load(['user', 'mama']), $sms),
+                $referenceable instanceof CourseOrder => $this->notifyCourse($referenceable->load(['user', 'course']), $sms),
             };
         }
 
@@ -248,6 +255,101 @@ class ZibalCallbackController extends Controller
 
             return true;
         });
+    }
+
+    private function processCourse(UserPay $userPay, array $verify, SpotPlayerService $spotPlayer): bool
+    {
+        $order = DB::transaction(function () use ($userPay, $verify) {
+            $lockedPay = UserPay::query()->whereKey($userPay->id)->lockForUpdate()->first();
+
+            if (! $lockedPay || $lockedPay->is_paid) {
+                return null;
+            }
+
+            $order = CourseOrder::query()
+                ->whereKey($lockedPay->referenceable_id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $order) {
+                throw new \RuntimeException('Course order not found for user pay '.$lockedPay->id);
+            }
+
+            $this->markPayAsPaid($lockedPay, $verify);
+
+            $order->update([
+                'status' => CourseOrderStatus::Completed,
+                'licence_failed_at' => null,
+            ]);
+
+            if ((int) $order->pay_amount > 0) {
+                PlatformRevenue::create([
+                    'amount' => (int) $order->pay_amount,
+                    'direction' => PlatformRevenueDirection::Credit,
+                    'type' => PlatformRevenueType::VideoCourse,
+                    'description' => 'فروش دوره ویدیویی با کد پیگیری '.$order->track_number,
+                    'referenceable_type' => CourseOrder::class,
+                    'referenceable_id' => $order->id,
+                ]);
+            }
+
+            return $order;
+        });
+
+        if (! $order) {
+            return false;
+        }
+
+        // ساخت لایسنس خارج از تراکنش انجام می‌شود تا خطای اسپات پلیر باعث برگشت پرداخت نشود.
+        $this->issueLicence($order, $spotPlayer);
+
+        return true;
+    }
+
+    private function issueLicence(CourseOrder $order, SpotPlayerService $spotPlayer): void
+    {
+        if ($order->spotPlayerLicence()->exists()) {
+            return;
+        }
+
+        try {
+            $spotPlayer->issueLicenceForOrder($order);
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            $order->update(['licence_failed_at' => now()]);
+
+            Log::error('SpotPlayer licence issuance failed', [
+                'course_order_id' => $order->id,
+                'message' => $exception->getMessage(),
+            ]);
+        }
+    }
+
+    private function notifyCourse(CourseOrder $order, SmsService $sms): void
+    {
+        $buyer = $order->user;
+
+        if ($buyer?->mobile) {
+            $sms->sendTemplate($buyer->mobile, config('sms.templates.course_purchase'), [
+                'NAME' => trim(($buyer->first_name ?? '').' '.($buyer->last_name ?? '')) ?: 'کاربر',
+                'TRACK' => $order->track_number,
+                'AMOUNT' => number_format((int) $order->pay_amount),
+            ]);
+        }
+
+        $admins = User::query()
+            ->whereHas('roles', fn ($query) => $query->whereIn('name', ['super-admin', 'manage-course-order']))
+            ->whereNotNull('mobile')
+            ->get(['id', 'first_name', 'last_name', 'mobile']);
+
+        foreach ($admins as $admin) {
+            $sms->sendTemplate($admin->mobile, config('sms.templates.course_admin'), [
+                'NAME' => trim(($admin->first_name ?? '').' '.($admin->last_name ?? '')) ?: 'مدیر',
+                'TRACK' => $order->track_number,
+                'AMOUNT' => number_format((int) $order->pay_amount),
+            ]);
+        }
     }
 
     private function notifyMonthly(MonthlySubscription $subscription, SmsService $sms): void
@@ -420,6 +522,7 @@ class ZibalCallbackController extends Controller
                 $referenceable instanceof OnlineVisit => redirect()->route('front.online-visits.payment.success', $referenceable),
                 $referenceable instanceof DoulaSubscription => redirect()->route('front.doula-mamas.payment.success', $referenceable),
                 $referenceable instanceof MonthlySubscription => redirect()->route('front.monthly-mamas.payment.success', $referenceable),
+                $referenceable instanceof CourseOrder => redirect()->route('front.courses.payment.success', $referenceable),
             };
         }
 

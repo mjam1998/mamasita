@@ -47,6 +47,21 @@
         </div>
     </div>
 
+    @if($order->status === \App\Enums\CourseOrderStatus::PayWaiting)
+        <div class="panel-card mb-4">
+            <div class="panel-card__body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <strong class="d-block">این سفارش در انتظار پرداخت است.</strong>
+                    <span class="text-muted small">با تکمیل پرداخت، کلید دسترسی اسپات پلیر برای شما صادر می‌شود.</span>
+                </div>
+                <form method="POST" action="{{ route('user.course-orders.pay', $order) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-theme-primary"><i class="bi bi-credit-card ms-1"></i>پرداخت و فعال‌سازی</button>
+                </form>
+            </div>
+        </div>
+    @endif
+
     @if($order->status === \App\Enums\CourseOrderStatus::Completed)
         <div class="panel-card">
             <div class="panel-card__body">

@@ -113,6 +113,9 @@
                         <a href="{{ route('front.monthly-mamas.index') }}" class="btn-outline-primary-custom">
                             ماماهای اشتراک ماهانه
                         </a>
+                        <a href="{{ route('front.courses.index') }}" class="btn-outline-primary-custom">
+                            دوره‌های آموزشی
+                        </a>
                     </div>
                 </div>
             @endif

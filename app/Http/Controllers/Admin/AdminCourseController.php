@@ -32,6 +32,7 @@ class AdminCourseController extends Controller
             'name' => 'required|string|max:255',
             'slug' => ['required', 'string', 'max:255', 'unique:courses,slug', new SlugRule],
             'spot_player_code' => 'required|string|max:400',
+            'spot_offline' => 'nullable|integer|min:0|max:3650',
             'price' => 'required|numeric|min:0',
             'discount_amount' => 'nullable|numeric|min:0|lte:price',
             'description' => 'nullable|string',
@@ -58,6 +59,7 @@ class AdminCourseController extends Controller
 
         $validated['discount_amount'] = $validated['discount_amount'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['spot_offline'] = (int) ($validated['spot_offline'] ?? 30);
 
         if ($request->hasFile('image')) {
             $imageManager = new ImageManager(new Driver);
@@ -97,6 +99,7 @@ class AdminCourseController extends Controller
             'name' => 'required|string|max:255',
             'slug' => ['required', 'string', 'max:255', new SlugRule, Rule::unique('courses', 'slug')->ignore($course->id)],
             'spot_player_code' => 'required|string|max:255',
+            'spot_offline' => 'nullable|integer|min:0|max:3650',
             'price' => 'required|numeric|min:0',
             'discount_amount' => 'nullable|numeric|min:0|lte:price',
             'description' => 'nullable|string',
@@ -123,6 +126,7 @@ class AdminCourseController extends Controller
 
         $validated['discount_amount'] = $validated['discount_amount'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['spot_offline'] = (int) ($validated['spot_offline'] ?? 30);
 
         $validated['slug'] = ! empty($validated['slug'])
             ? Str::slug($validated['slug'], '-', null)

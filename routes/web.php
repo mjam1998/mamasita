@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\UserListController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Front\CartController;
+use App\Http\Controllers\Front\CourseCheckoutController;
 use App\Http\Controllers\Front\CourseController;
 use App\Http\Controllers\Front\DoulaCheckoutController;
 use App\Http\Controllers\Front\DoulaMamaController;
@@ -102,6 +103,14 @@ Route::middleware('auth')->group(function () {
         ->name('front.cart.monthly.store');
     Route::delete('/cart/monthly', [CartController::class, 'removeMonthly'])
         ->name('front.cart.monthly.destroy');
+    Route::post('/cart/courses/checkout', [CourseCheckoutController::class, 'checkoutFromCart'])
+        ->name('front.cart.courses.checkout');
+    Route::post('/cart/courses/{course:slug}', [CartController::class, 'addCourse'])
+        ->name('front.cart.courses.store');
+    Route::delete('/cart/courses', [CartController::class, 'removeCourse'])
+        ->name('front.cart.courses.destroy');
+    Route::get('/payments/courses/{courseOrder}/success', [CourseCheckoutController::class, 'success'])
+        ->name('front.courses.payment.success');
     Route::get('/payments/online-visits/{onlineVisit}/success', [OnlineVisitCheckoutController::class, 'success'])
         ->name('front.online-visits.payment.success');
     Route::post('/doula-mamas/{mamaType}/checkout', [DoulaCheckoutController::class, 'checkout'])
@@ -282,6 +291,7 @@ Route::prefix('/admin')->middleware(['auth', 'role:super-admin|manage-plan|manag
             ->prefix('/course-orders')->group(function () {
                 Route::get('/index', [AdminCourseOrderController::class, 'index'])->name('admin.course-orders.index');
                 Route::get('/show/{course_order}', [AdminCourseOrderController::class, 'show'])->name('admin.course-orders.show');
+                Route::post('/{course_order}/licence', [AdminCourseOrderController::class, 'issueLicence'])->name('admin.course-orders.licence');
             });
 
         Route::middleware('role:super-admin|manage-blog')
@@ -321,6 +331,7 @@ Route::middleware(['auth', 'role:super-admin|user'])
 
         Route::get('/course-orders', [UserCourseOrderController::class, 'index'])->name('user.course-orders.index');
         Route::get('/course-orders/{courseOrder}', [UserCourseOrderController::class, 'show'])->name('user.course-orders.show');
+        Route::post('/course-orders/{courseOrder}/pay', [UserCourseOrderController::class, 'pay'])->name('user.course-orders.pay');
 
         Route::prefix('/subscriptions')->name('user.subscriptions.')->group(function () {
             Route::get('/online-visits', [UserSubscriptionController::class, 'onlineVisits'])->name('online-visits');
