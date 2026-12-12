@@ -15,8 +15,10 @@
     <link href="{{asset('front/assets/bootstrap/tagify.css')}}" rel="stylesheet">
 
     <link rel="stylesheet" href="{{asset('admin/assets/css/style.css')}}"/>
+    <link rel="stylesheet" href="{{asset('admin/assets/css/dashboard.css')}}"/>
 
     @livewireStyles
+    @stack('styles')
 </head>
 <body>
 <div class="admin-shell">

@@ -81,7 +81,7 @@
             </ul>
 
             <div class="navbar-icons d-flex align-items-center gap-3">
-                <a href="#" class="nav-icon"><i class="bi bi-search"></i></a>
+              
                 <a href="{{route('login')}}" class="nav-icon"><i class="bi bi-person"></i></a>
                 <a href="{{ route('front.cart.index') }}" class="nav-icon position-relative">
                     <i class="bi bi-bag"></i>
@@ -131,7 +131,7 @@
                     <li><a href="{{ route('front.online-visits.index') }}">ویزیت آنلاین</a></li>
                     <li><a href="{{ route('front.monthly-mamas.index') }}">اشتراک ماهانه </a></li>
                     <li><a href="{{ route('front.doula-mamas.index') }}">مامای همراه</a></li>
-                    <li><a href="{{ route('front.blogs.index') }}">وبلاگ</a></li>
+
                 </ul>
             </div>
 
@@ -139,7 +139,7 @@
             <div class="col-6 col-md-2">
                 <h5 class="footer-heading">لینک‌های مفید</h5>
                 <ul class="footer-links">
-
+                    <li><a href="{{ route('front.blogs.index') }}">وبلاگ</a></li>
                     @foreach($extraPages as $extraPage)
                         <li><a href="{{ route('dynamic.page.show', ['slug' => $extraPage->slug]) }}">{{ $extraPage->title }}</a></li>
                     @endforeach

@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Services\DashboardService;
 
 class AdminController extends Controller
 {
-    public function index()
+    public function index(DashboardService $dashboard)
     {
-        return view('admin.index');
+        return view('admin.index', ['data' => $dashboard->admin()]);
     }
-
 }
