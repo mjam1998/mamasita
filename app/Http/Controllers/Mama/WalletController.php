@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Mama;
 
 use App\Enums\AdminPayStatus;
+use App\Enums\AdminPayType;
+use App\Enums\TransactionDirection;
+use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Models\AdminPay;
+use App\Models\Transaction;
 use App\Models\Wallet;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -37,12 +41,12 @@ class WalletController extends Controller
         abort_unless($mama->hasRole('mama'), 403);
 
         $validated = $request->validate([
-            'amount' => ['required', 'integer', 'min:1000', 'max:999999999999999'],
+            'amount' => ['required', 'integer', 'min:100000', 'max:999999999999999'],
             'bank_name' => ['required', 'string', 'max:100'],
             'iban_number' => ['required', 'regex:/^(?:IR)?[0-9]{24}$/'],
             'card_number' => ['required', 'regex:/^[0-9]{16}$/'],
         ], [
-            'amount.min' => 'حداقل مبلغ درخواست ۱٬۰۰۰ تومان است.',
+            'amount.min' => 'حداقل مبلغ درخواست 100,000 تومان است.',
             'iban_number.regex' => 'شماره شبا را با IR و ۲۴ رقم، یا فقط با ۲۴ رقم وارد کنید.',
             'card_number.regex' => 'شماره کارت باید ۱۶ رقم باشد.',
         ]);
