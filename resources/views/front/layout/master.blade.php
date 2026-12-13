@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>ماماسیتا</title>
 
+    <link rel="icon" type="image/x-icon" href="{{asset('front/assets/img/logo.png')}}">
+    <link rel="icon" type="image/png" href="{{asset('front/assets/img/logo.png')}}">
+
     <link rel="stylesheet" href="{{asset('front/assets/bootstrap/bootstrap.rtl.min.css')}}"/>
 
     <link rel="stylesheet" href="{{asset('front/assets/bootstrap/bootstrap-icons.css')}}"/>
@@ -149,6 +152,16 @@
             <!-- Contact / Newsletter -->
             <div class="col-12 col-md-4 mb-5">
                 <h5 class="footer-heading">مجوزها و اینماد</h5>
+                <div class="trust-badges">
+                    <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9206552&Code=I6oV6nQl31Nffg9KrPniL5KovlUavCuX'  class="enamad-badge">
+                        <img src="{{ asset('front/assets/img/enamad.jpg') }}" alt="نماد اعتماد الکترونیکی" style="cursor:pointer" code="I6oV6nQl31Nffg9KrPniL5KovlUavCuX">
+                    </a>
+
+                    <div id="zibal" class="zibal-badge">
+                        <script src="https://zibal.ir/trust/scripts/zibal-trust-v4.js" type="text/javascript"></script>
+                    </div>
+                </div>
+
 
             </div>
 

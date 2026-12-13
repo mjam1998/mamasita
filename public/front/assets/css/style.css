@@ -1580,3 +1580,50 @@ img { max-width: 100%; }
     height: 160px;
   }
 }
+.trust-badges {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    flex-wrap: nowrap;
+}
+
+.enamad-badge,
+.zibal-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px;
+    min-width: 110px;
+    min-height: 110px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.08);
+    border: 1px solid rgba(124, 58, 237, .12);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.enamad-badge:hover,
+.zibal-badge:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,.12);
+}
+
+.enamad-badge img {
+    display: block;
+    width: 100px;
+    height: auto;
+    cursor: pointer;
+}
+
+.zibal-badge {
+    line-height: 0;
+}
+.zibal-badge img {
+    height: 90px !important;
+    width: auto !important;
+}
+
+@media (max-width: 575px) {
+    .trust-badges {
+        flex-wrap: wrap;
+    }
+}
