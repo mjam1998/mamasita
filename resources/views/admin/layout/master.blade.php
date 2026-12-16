@@ -7,6 +7,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>پنل مدیریت ماماسیتا</title>
 
+    <link rel="icon" type="image/x-icon" href="{{asset('front/assets/img/logo.png')}}">
+    <link rel="icon" type="image/png" href="{{asset('front/assets/img/logo.png')}}">
+
     <link rel="stylesheet" href="{{asset('front/assets/bootstrap/bootstrap.rtl.min.css')}}"/>
     <link rel="stylesheet" href="{{asset('front/assets/bootstrap/bootstrap-icons.css')}}"/>
     <link href="{{asset('front/assets/bootstrap/choices.min.css')}}" rel="stylesheet" />
@@ -24,7 +27,7 @@
 <div class="admin-shell">
     <aside class="admin-sidebar" id="adminSidebar">
         <div class="sidebar-brand">
-            <div class=""><img src="{{asset('front/assets/img/logo.png')}}" style="width: 40px;height: 50px;"
+            <div class=""><img src="{{asset('front/assets/img/logo.png')}}" style="width: 80px;height: 60px;"
                                alt="ماماسیتا"></div>
             <div><strong>ماماسیتا</strong><span>پنل مدیریت</span></div>
             <button
@@ -274,6 +277,15 @@
             </a>
             @endhasrole
 
+            <a
+                class="sidebar-link "
+                data-page="courses"
+                data-title=" تنظیمات صفحه اصلی"
+                type="button"
+                href="{{route('home')}}"
+            >
+                <i class="bi bi-arrow-through-heart"></i><span> بازگشت به سایت</span>
+            </a>
         </nav>
 
         <!-- <div class="sidebar-help">
@@ -325,9 +337,18 @@
 {{--                </div>--}}
             </div>
             <div class="topbar-actions">
-                <button class="icon-btn notification-btn" type="button" aria-label="اعلان‌ها">
-                    <i class="bi bi-bell"></i><span></span>
-                </button>
+{{--                <button class="icon-btn notification-btn" type="button" aria-label="اعلان‌ها">--}}
+{{--                    <i class="bi bi-bell"></i><span></span>--}}
+{{--                </button>--}}
+
+
+                        <a class="btn" id="home-retutn-btn" href="{{route('home')}}" type="button" aria-label="بازگشت به سایت">
+                            <i class="bi bi-arrow-through-heart"></i>
+                            <span>بازگشت به سایت</span>
+                        </a>
+
+
+
                 <div class="topbar-divider"></div>
                 <button class="profile-button" type="button">
                     <span class="profile-avatar">م</span>

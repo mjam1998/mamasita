@@ -1428,6 +1428,31 @@ button {
     filter: invert(30%) sepia(80%) saturate(1500%) hue-rotate(310deg); /* مچ شدن رنگ ضربدر با primary */
 }
 
+
+
+#home-retutn-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .2s, background-color .2s;
+}
+
+#home-retutn-btn i,
+#home-retutn-btn span {
+    pointer-events: none; /* مطمئن می‌کنه هاور/کلیک همیشه روی خود <a> ثبت بشه */
+    color: inherit;
+}
+
+#home-retutn-btn:hover,
+#home-retutn-btn:hover i,
+#home-retutn-btn:hover span {
+    color: var(--primary);
+    background-color: var(--primary-soft);
+    border-color: rgba(192, 57, 110, 0.25);
+}
+
 .choices[data-type*="select-multiple"] .choices__list--multiple .choices__button:hover {
     opacity: 1;
 }

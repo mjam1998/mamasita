@@ -46,8 +46,8 @@ img { max-width: 100%; }
 .navbar { padding: 0.75rem 0; }
 
 .logo-icon {
-  width: 54px;
-  height: 64px;
+  width: 100px;
+  height: 80px;
   border-radius: 50%;
 
   display: flex;
@@ -59,8 +59,8 @@ img { max-width: 100%; }
 }
 
 .logo-icon--sm {
-  width: 36px;
-  height: 36px;
+  width: 45px;
+  height: 45px;
   font-size: 1rem;
 }
 

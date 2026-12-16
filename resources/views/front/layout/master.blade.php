@@ -27,13 +27,13 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
     <div class="container">
         <!-- Logo -->
-        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{route('home')}}">
             <div class="logo-icon">
                 <img src="{{asset('front/assets/img/logo.png')}}" alt="ماماسیتا" title="ماماسیتا">
             </div>
             <div class="logo-text">
                 <span class="logo-title">ماماسیتا</span>
-                <span class="logo-sub">همراه آگاهانه در مسیر مادر شدن</span>
+                <span class="logo-sub">مامای تو همیشه همراهته</span>
             </div>
         </a>
 
@@ -111,7 +111,7 @@
                     <div class="logo-icon "><img src="{{asset('front/assets/img/logo.png')}}" alt="ماماسیتا"></div>
                     <div>
                         <span class="logo-title text-white" style="color: #9b5fe4 !important;">ماماسیتا</span><br/>
-                        <span class="logo-sub text-white-50" style="font-size:.75rem; color: #9b5fe4 !important;">همراه آگاهانه در مسیر مادر شدن</span>
+                        <span class="logo-sub text-white-50" style="font-size:.75rem; color: #9b5fe4 !important;">مامای تو همیشه همراهته</span>
                     </div>
                 </div>
                 <p class="footer-desc">
